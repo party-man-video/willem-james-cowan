@@ -498,22 +498,66 @@
       }
 
       const RENDER = [musicHTML, bioHTML, linksHTML, newsHTML];
+      const SLUGS = ['music', 'bio', 'links', 'whats-up'];
       let swapTimer = null;
 
-      function showSection(idx, { instant = false } = {}) {
-        idx = ((idx % SECTIONS.length) + SECTIONS.length) % SECTIONS.length;
-        if (idx === currentSection && !instant) return;
+      function wrap(idx) {
+        return ((idx % SECTIONS.length) + SECTIONS.length) % SECTIONS.length;
+      }
+
+      function setSectionState(idx, { push = true } = {}) {
         currentSection = idx;
         navButtons.forEach((b, i) => b.setAttribute('aria-current', String(i === idx)));
+        const hash = '#' + SLUGS[idx];
+        if (location.hash !== hash && !(idx === 0 && !location.hash && !push)) {
+          if (push) history.pushState(null, '', hash);
+          else history.replaceState(null, '', hash);
+        }
+      }
+
+      function renderInto(idx) {
+        panel.innerHTML = RENDER[idx]();
+        wirePanel();
+      }
+
+      function showSection(idx, { instant = false, push = true } = {}) {
+        idx = wrap(idx);
+        if (idx === currentSection && !instant) return;
+        setSectionState(idx, { push });
         clearTimeout(swapTimer);
+        panel.style.transition = '';
+        panel.style.transform = '';
+        panel.style.opacity = '';
         const swap = () => {
-          panel.innerHTML = RENDER[idx]();
-          wirePanel();
+          renderInto(idx);
           panel.classList.remove('is-hidden');
         };
         if (instant || REDUCED_MOTION) return swap();
         panel.classList.add('is-hidden');
         swapTimer = setTimeout(swap, 280);
+      }
+
+      // Slide to a section in a direction (used after a swipe). dir 1 = next, -1 = previous.
+      function slideTo(idx, dir) {
+        idx = wrap(idx);
+        setSectionState(idx);
+        clearTimeout(swapTimer);
+        if (REDUCED_MOTION) { renderInto(idx); panel.style.transform = ''; panel.style.opacity = ''; return; }
+        const out = 'transform 240ms cubic-bezier(0.4, 0, 1, 1), opacity 240ms ease';
+        const inn = 'transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 420ms ease';
+        panel.style.transition = out;
+        panel.style.transform = `translateX(${-dir * 28}vw)`;
+        panel.style.opacity = '0';
+        swapTimer = setTimeout(() => {
+          renderInto(idx);
+          panel.classList.remove('is-hidden');
+          panel.style.transition = 'none';
+          panel.style.transform = `translateX(${dir * 22}vw)`;
+          void panel.offsetWidth;
+          panel.style.transition = inn;
+          panel.style.transform = 'translateX(0)';
+          panel.style.opacity = '1';
+        }, 240);
       }
 
       navButtons.forEach((b, i) => b.addEventListener('click', () => showSection(i)));
@@ -523,7 +567,16 @@
         else if (e.key === 'ArrowLeft') showSection(currentSection - 1);
       });
 
-      showSection(0, { instant: true });
+      // Shareable links: #music, #bio, #links, #whats-up. Back and forward buttons work too.
+      function sectionFromHash() {
+        const i = SLUGS.indexOf(location.hash.slice(1).toLowerCase());
+        return i === -1 ? 0 : i;
+      }
+      window.addEventListener('popstate', () => showSection(sectionFromHash(), { push: false }));
+      window.addEventListener('hashchange', () => showSection(sectionFromHash(), { push: false }));
+
+      currentSection = -1;
+      showSection(sectionFromHash(), { instant: true, push: false });
 
       // Warm up images for the other sections once the page has settled
       window.addEventListener('load', () => {
@@ -629,11 +682,43 @@
             flip: !fromLeft
           });
         }
-        if (!running) {
-          running = true;
-          last = performance.now();
-          requestAnimationFrame(frame);
-        }
+        startLoop();
+      }
+
+      function startLoop() {
+        if (running) return;
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(frame);
+      }
+
+      // One bird lifts off from a point and flies away toward the nearest side
+      function liftOff(x, y, { dir, size, delay = 0 } = {}) {
+        if (REDUCED_MOTION) return false;
+        const ready = sprites.filter((s) => s.sprite);
+        if (!ready.length) { loadSprites(); return false; }
+        if (birds.filter((b) => b.free).length > 14) return false;
+        dir = dir || (x < W / 2 ? -1 : 1);
+        const small = W < 640;
+        birds.push({
+          free: true,
+          entry: ready[Math.floor(Math.random() * ready.length)],
+          x, y,
+          dir,
+          vx: dir * (40 + Math.random() * 40),
+          vy: -(30 + Math.random() * 50),
+          ax: dir * (560 + Math.random() * 380),
+          ay: -(160 + Math.random() * 220),
+          amp: 6 + Math.random() * 8,
+          freq: 3 + Math.random() * 2,
+          phase: Math.random() * Math.PI * 2,
+          age: -delay,
+          size: size || (small ? 38 : 48) + Math.random() * (small ? 16 : 22),
+          alpha: 0.9,
+          flip: dir < 0
+        });
+        startLoop();
+        return true;
       }
 
       let last = 0;
@@ -646,6 +731,27 @@
         for (let i = birds.length - 1; i >= 0; i--) {
           const b = birds[i];
           b.age += dt;
+          if (b.free) {
+            if (b.age < 0) continue;
+            b.vx += b.ax * dt;
+            b.vy += b.ay * dt;
+            const flutter = Math.sin(b.age * b.freq * 6 + b.phase) * b.amp;
+            b.x += b.vx * dt;
+            b.y += (b.vy + flutter * 4) * dt;
+            const grow = 1 + Math.min(0.35, b.age * 0.4);
+            const bw = b.size * grow;
+            const bh = bw / b.entry.aspect;
+            ctx.save();
+            ctx.globalAlpha = b.alpha * Math.min(1, b.age / 0.12);
+            ctx.translate(b.x, b.y);
+            ctx.rotate(Math.atan2(b.vy, Math.abs(b.vx)) * b.dir);
+            if (b.flip) ctx.scale(-1, 1);
+            ctx.scale(1, 1 + 0.12 * Math.sin(b.age * b.freq * 6 + b.phase));
+            ctx.drawImage(b.entry.sprite, -bw / 2, -bh / 2, bw, bh);
+            ctx.restore();
+            if (b.x < -bw * 2 || b.x > W + bw * 2 || b.y < -bh * 2 || b.y > H + bh * 2) birds.splice(i, 1);
+            continue;
+          }
           const wave = b.age * b.freq + b.phase;
           const vy = Math.cos(wave) * b.amp * b.freq + b.slope;
           const sf = 1 + 0.08 * Math.sin(wave);
@@ -713,25 +819,89 @@
         }
       }, { passive: false });
 
-      let touchX = 0, touchY = 0, touchT = 0, tracking = false;
+      // Swipe: the section follows your finger, then settles into the next one
+      let touchX = 0, touchY = 0, touchT = 0, tracking = false, axis = null, lastDx = 0, prevX = 0, prevT = 0, vel = 0;
       window.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
+        if (e.touches.length !== 1) { tracking = false; return; }
         tracking = true;
-        touchX = e.touches[0].clientX;
+        axis = null;
+        touchX = prevX = e.touches[0].clientX;
         touchY = e.touches[0].clientY;
-        touchT = performance.now();
+        touchT = prevT = performance.now();
+        lastDx = 0;
+        vel = 0;
       }, { passive: true });
-      window.addEventListener('touchend', (e) => {
+
+      window.addEventListener('touchmove', (e) => {
         if (!tracking) return;
-        tracking = false;
-        const t = e.changedTouches[0];
+        const t = e.touches[0];
         const dx = t.clientX - touchX;
         const dy = t.clientY - touchY;
-        if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-        const speed = Math.abs(dx) / Math.max(1, performance.now() - touchT); // px per ms
-        showSection(currentSection + (dx < 0 ? 1 : -1));
-        if (speed > 0.9) spawnFlock(dx > 0);
+        if (!axis) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+          if (axis === 'x') { clearTimeout(swapTimer); panel.style.transition = 'none'; }
+        }
+        if (axis !== 'x') return;
+        const now = performance.now();
+        vel = (t.clientX - prevX) / Math.max(1, now - prevT); // px per ms
+        prevX = t.clientX;
+        prevT = now;
+        lastDx = dx;
+        if (REDUCED_MOTION) return;
+        // Follow the finger with a little resistance
+        const eased = Math.sign(dx) * Math.pow(Math.abs(dx), 0.88);
+        panel.style.transform = `translateX(${eased}px)`;
+        panel.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / (W * 0.9)));
       }, { passive: true });
+
+      function endSwipe() {
+        if (!tracking) return;
+        tracking = false;
+        if (axis !== 'x') return;
+        const dx = lastDx;
+        const fast = Math.abs(vel) > 0.45;
+        if (Math.abs(dx) > W * 0.22 || (fast && Math.abs(dx) > 30)) {
+          const dir = dx < 0 ? 1 : -1;
+          slideTo(currentSection + dir, dir);
+          if (Math.abs(vel) > 1.1) spawnFlock(dx > 0);
+        } else {
+          panel.style.transition = 'transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 300ms ease';
+          panel.style.transform = 'translateX(0)';
+          panel.style.opacity = '1';
+        }
+      }
+      window.addEventListener('touchend', endSwipe, { passive: true });
+      window.addEventListener('touchcancel', endSwipe, { passive: true });
+
+      // A bird lifts off wherever you click or tap on an empty spot
+      let lastLift = 0;
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('a, button, iframe, input, textarea, nav, .video')) return;
+        if (String(window.getSelection && window.getSelection()).length) return;
+        const now = performance.now();
+        if (now - lastLift < 180) return;
+        lastLift = now;
+        liftOff(e.clientX, e.clientY);
+      });
+
+      // A few birds scatter out of the name when the mouse passes over it
+      const nameEl = document.querySelector('.name');
+      let lastScatter = 0;
+      nameEl.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const now = performance.now();
+        if (now - lastScatter < 2600) return;
+        const r = nameEl.getBoundingClientRect();
+        let any = false;
+        const n = 4 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < n; i++) {
+          const x = r.left + r.width * (0.1 + 0.8 * Math.random());
+          const y = r.top + r.height * (0.3 + 0.4 * Math.random());
+          any = liftOff(x, y, { dir: x < r.left + r.width / 2 ? -1 : 1, size: 32 + Math.random() * 18, delay: i * 0.07 }) || any;
+        }
+        if (any) lastScatter = now;
+      });
     })();
   </script>
 </body>
