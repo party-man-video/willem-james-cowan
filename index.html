@@ -12,14 +12,9 @@
   />
   <style>
     :root {
-      --sky-top: #1d1813;
-      --sky-mid: #2c241b;
-      --sky-horizon: #3d3226;
-      --ground-top: #261e16;
-      --ground-bot: #15100c;
-      --ink-white: #f0eadc;
-      --ink-green: #9ab88a;
-      --ink-faint: rgba(240, 234, 220, 0.42);
+      --ink-white: #f2ece0;
+      --ink-green: #a9c798;
+      --ink-faint: rgba(242, 236, 224, 0.52);
     }
 
     *, *::before, *::after {
@@ -32,7 +27,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--ground-bot);
+      background: #14100c;
       color: var(--ink-white);
       font-family: 'Kalam', cursive;
       font-weight: 300;
@@ -52,31 +47,30 @@
 
     .artist-mark {
       position: fixed;
-      top: 1.15rem;
+      top: 1.1rem;
       left: 50%;
       transform: translateX(-50%);
       z-index: 3;
       font-family: 'Kalam', cursive;
       font-weight: 300;
-      font-size: clamp(0.8rem, 1.3vw, 0.98rem);
+      font-size: clamp(0.82rem, 1.3vw, 1rem);
       letter-spacing: 0.14em;
       color: var(--ink-faint);
-      text-shadow: 0 0 6px rgba(240, 234, 220, 0.18);
+      text-shadow: 0 1px 6px rgba(10, 8, 6, 0.55);
       pointer-events: none;
       white-space: nowrap;
-      transition: color 1.8s ease;
     }
 
     #centre-content {
       position: fixed;
       left: 50%;
-      top: 43%;
+      top: 59%;
       transform: translate(-50%, -50%);
       z-index: 4;
-      width: min(90vw, 480px);
+      width: min(90vw, 460px);
       text-align: center;
       color: var(--ink-white);
-      text-shadow: 0 0 8px rgba(240, 234, 220, 0.22);
+      text-shadow: 0 1px 10px rgba(10, 8, 6, 0.65), 0 0 8px rgba(242, 236, 224, 0.18);
       transition: opacity 0.36s ease, filter 0.36s ease;
       opacity: 1;
       filter: blur(0px);
@@ -92,8 +86,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1.1rem;
-      margin-bottom: 0.85rem;
+      gap: 1rem;
+      margin-bottom: 0.7rem;
     }
 
     .release-nav {
@@ -102,11 +96,11 @@
       color: var(--ink-white);
       font-family: 'Kalam', cursive;
       font-weight: 300;
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       line-height: 1;
       cursor: pointer;
       padding: 0.2rem 0.45rem;
-      opacity: 0.65;
+      opacity: 0.7;
       transition: opacity 0.2s ease, color 0.2s ease;
     }
 
@@ -122,20 +116,20 @@
     }
 
     .release-title {
-      font-size: clamp(1.15rem, 2.5vw, 1.5rem);
-      line-height: 1.25;
+      font-size: clamp(1.1rem, 2.3vw, 1.45rem);
+      line-height: 1.22;
       color: var(--ink-white);
     }
 
     .release-year {
-      font-size: 0.92rem;
-      opacity: 0.65;
+      font-size: 0.9rem;
+      opacity: 0.72;
       margin-top: 0.1rem;
     }
 
     .player-wrap {
       width: 100%;
-      max-width: 400px;
+      max-width: 390px;
       margin: 0 auto;
     }
 
@@ -144,6 +138,7 @@
       width: 100%;
       height: 42px;
       display: block;
+      background: transparent;
     }
 
     .disco-list,
@@ -151,7 +146,7 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
+      gap: 0.38rem;
       align-items: center;
     }
 
@@ -161,17 +156,18 @@
       color: var(--ink-white);
       font-family: 'Kalam', cursive;
       font-weight: 300;
-      font-size: clamp(1.02rem, 2.2vw, 1.25rem);
+      font-size: clamp(0.95rem, 1.9vw, 1.16rem);
+      line-height: 1.25;
       cursor: pointer;
-      padding: 0.15rem 0.4rem;
-      transition: color 0.2s ease, opacity 0.2s ease;
-      text-shadow: 0 0 8px rgba(240, 234, 220, 0.2);
+      padding: 0.1rem 0.4rem;
+      transition: color 0.2s ease;
+      text-shadow: 0 1px 10px rgba(10, 8, 6, 0.65);
     }
 
     .disco-item span {
-      opacity: 0.55;
-      font-size: 0.88em;
-      margin-left: 0.4rem;
+      opacity: 0.62;
+      font-size: 0.86em;
+      margin-left: 0.38rem;
     }
 
     .disco-item:hover,
@@ -188,15 +184,15 @@
     .whatsup-link {
       color: var(--ink-white);
       text-decoration: none;
-      font-size: clamp(1.12rem, 2.4vw, 1.38rem);
+      font-size: clamp(1.08rem, 2.2vw, 1.32rem);
       transition: color 0.2s ease;
-      text-shadow: 0 0 8px rgba(240, 234, 220, 0.2);
+      text-shadow: 0 1px 10px rgba(10, 8, 6, 0.65);
     }
 
     .whatsup-title {
-      font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+      font-size: clamp(1.2rem, 2.6vw, 1.58rem);
       display: block;
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.2rem;
     }
 
     .whatsup-sub {
@@ -214,16 +210,22 @@
       background-size: cover;
       background-position: center;
       mix-blend-mode: overlay;
-      opacity: 0.6;
+      opacity: 0.35;
+    }
+
+    @media (max-width: 640px) {
+      #centre-content {
+        top: 57%;
+      }
+      .disco-list {
+        gap: 0.32rem;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       #centre-content {
         transition: opacity 0.12s linear;
         filter: none !important;
-      }
-      .artist-mark {
-        transition: none;
       }
     }
   </style>
@@ -239,86 +241,38 @@
       const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const PALETTES = [
-        {
-          name: 'umber',
-          skyTop: [29, 24, 19],
-          skyMid: [44, 36, 27],
-          skyHor: [61, 50, 38],
-          groundTop: [38, 30, 22],
-          groundBot: [21, 16, 12],
-          white: [240, 234, 220],
-          green: [154, 184, 138]
-        },
-        {
-          name: 'moss',
-          skyTop: [22, 27, 21],
-          skyMid: [34, 42, 32],
-          skyHor: [49, 59, 44],
-          groundTop: [28, 35, 25],
-          groundBot: [15, 19, 13],
-          white: [238, 236, 224],
-          green: [170, 201, 146]
-        },
-        {
-          name: 'near-black',
-          skyTop: [14, 14, 13],
-          skyMid: [24, 23, 21],
-          skyHor: [36, 35, 31],
-          groundTop: [20, 19, 17],
-          groundBot: [10, 10, 9],
-          white: [236, 232, 222],
-          green: [145, 178, 135]
-        },
-        {
-          name: 'walnut',
-          skyTop: [33, 23, 18],
-          skyMid: [50, 36, 28],
-          skyHor: [68, 49, 38],
-          groundTop: [43, 30, 23],
-          groundBot: [23, 16, 12],
-          white: [243, 234, 221],
-          green: [158, 188, 134]
-        },
-        {
-          name: 'olive',
-          skyTop: [27, 29, 20],
-          skyMid: [43, 45, 31],
-          skyHor: [60, 62, 43],
-          groundTop: [35, 37, 24],
-          groundBot: [19, 20, 13],
-          white: [241, 237, 221],
-          green: [176, 199, 136]
-        },
-        {
-          name: 'clay',
-          skyTop: [38, 26, 22],
-          skyMid: [58, 40, 33],
-          skyHor: [76, 54, 44],
-          groundTop: [47, 33, 27],
-          groundBot: [25, 17, 14],
-          white: [244, 235, 224],
-          green: [152, 186, 144]
-        }
+        { name: 'umber',      white: [242, 236, 224], green: [169, 199, 152], hexGreen: 'a9c798' },
+        { name: 'moss',       white: [240, 238, 226], green: [182, 212, 158], hexGreen: 'b6d49e' },
+        { name: 'near-black', white: [238, 235, 226], green: [160, 194, 150], hexGreen: 'a0c296' },
+        { name: 'walnut',     white: [244, 235, 223], green: [170, 200, 146], hexGreen: 'aac892' },
+        { name: 'olive',      white: [242, 238, 222], green: [186, 209, 144], hexGreen: 'bad190' },
+        { name: 'clay',       white: [245, 236, 226], green: [164, 198, 154], hexGreen: 'a4c69a' }
       ];
 
       let paletteIdx = 0;
-      let currentPalette = clonePalette(PALETTES[0]);
-      let targetPalette = clonePalette(PALETTES[0]);
+      let currentWhite = [...PALETTES[0].white];
+      let currentGreen = [...PALETTES[0].green];
 
-      function clonePalette(p) {
-        return {
-          skyTop: [...p.skyTop],
-          skyMid: [...p.skyMid],
-          skyHor: [...p.skyHor],
-          groundTop: [...p.groundTop],
-          groundBot: [...p.groundBot],
-          white: [...p.white],
-          green: [...p.green]
-        };
-      }
+      const paletteTransition = {
+        active: false,
+        from: 0,
+        to: 0,
+        elapsed: 0,
+        duration: 1.15
+      };
+
+      const bgImages = PALETTES.map((_, i) => {
+        const img = new Image();
+        img.src = `assets/bg-${i}.webp`;
+        return img;
+      });
 
       function lerp(a, b, t) {
         return a + (b - a) * t;
+      }
+
+      function easeInOut(t) {
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       }
 
       function rgb(c, a = 1) {
@@ -328,9 +282,13 @@
         return a >= 1 ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${a})`;
       }
 
-      function advancePalette() {
-        paletteIdx = (paletteIdx + 1) % PALETTES.length;
-        targetPalette = clonePalette(PALETTES[paletteIdx]);
+      function schedulePaletteFade() {
+        const nextIdx = (paletteTransition.active ? paletteTransition.to : paletteIdx) + 1;
+        paletteTransition.from = paletteTransition.active ? paletteTransition.to : paletteIdx;
+        paletteTransition.to = nextIdx % PALETTES.length;
+        paletteTransition.elapsed = -0.25; // wait briefly until the flock sweeps across the screen
+        paletteTransition.duration = 1.15;
+        paletteTransition.active = true;
       }
 
       const RELEASES = [
@@ -402,6 +360,44 @@
       window.addEventListener('resize', resize);
       resize();
 
+      // Pre-measure character advances in "Nothing You Could Do"
+      const glyphMetricCache = new Map();
+      let metricsFontReady = false;
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          glyphMetricCache.clear();
+          metricsFontReady = true;
+        });
+      }
+
+      function getWordGlyphMetrics(word) {
+        if (!metricsFontReady && document.fonts && document.fonts.check('100px "Nothing You Could Do"')) {
+          metricsFontReady = true;
+          glyphMetricCache.clear();
+        }
+        if (glyphMetricCache.has(word)) return glyphMetricCache.get(word);
+
+        ctx.save();
+        ctx.font = '100px "Nothing You Could Do", cursive';
+        const chars = word.split('');
+        const advances = chars.map((ch) => {
+          const w = ctx.measureText(ch).width;
+          return ch === ' ' ? Math.max(22, w) : Math.max(18, w * 0.96);
+        });
+        const total = advances.reduce((a, b) => a + b, 0);
+        const offsets = [];
+        let cursor = -total / 2;
+        for (let i = 0; i < chars.length; i++) {
+          offsets.push(cursor + advances[i] / 2);
+          cursor += advances[i];
+        }
+        ctx.restore();
+
+        const data = { chars, total, offsets };
+        if (metricsFontReady) glyphMetricCache.set(word, data);
+        return data;
+      }
+
       // Load 14 bird WebPs
       const birdImages = [];
       for (let i = 1; i <= 14; i++) {
@@ -419,15 +415,15 @@
 
         const img = birdImages[Math.floor(Math.random() * birdImages.length)];
         const fromLeft = Math.random() < 0.5;
-        const horizonY = H * 0.30;
+        const horizonY = H * 0.34;
         birds.push({
           img,
           x: fromLeft ? -80 : W + 80,
-          y: horizonY * (0.35 + Math.random() * 0.45),
+          y: horizonY * (0.28 + Math.random() * 0.48),
           vx: (fromLeft ? 1 : -1) * (28 + Math.random() * 24),
           vy: (Math.random() - 0.5) * 6,
           size: 26 + Math.random() * 18,
-          alpha: 0.45 + Math.random() * 0.25,
+          alpha: 0.48 + Math.random() * 0.25,
           flip: !fromLeft,
           foreground: false
         });
@@ -435,23 +431,23 @@
 
       function spawnFlock() {
         if (REDUCED_MOTION) return;
-        advancePalette();
-        const count = 20 + Math.floor(Math.random() * 16); // 20–35
+        schedulePaletteFade();
+        const count = 28 + Math.floor(Math.random() * 8); // 28–35 large foreground birds
         const fromLeft = Math.random() < 0.5;
         for (let i = 0; i < count; i++) {
           const img = birdImages[Math.floor(Math.random() * birdImages.length)];
-          const depth = Math.random(); // 0 = mid, 1 = very close
-          const size = 90 + depth * 210;
-          const speed = 260 + depth * 420;
-          const stagger = Math.random() * 480;
+          const depth = Math.random();
+          const size = 120 + depth * 250;
+          const speed = 340 + depth * 460;
+          const stagger = Math.random() * 380;
           birds.push({
             img,
-            x: fromLeft ? -size - stagger : W + size + stagger,
-            y: H * (0.08 + Math.random() * 0.78),
+            x: fromLeft ? -size * 0.6 - stagger : W + size * 0.6 + stagger,
+            y: H * (0.06 + Math.random() * 0.84),
             vx: (fromLeft ? 1 : -1) * speed,
-            vy: (Math.random() - 0.5) * 55,
+            vy: (Math.random() - 0.5) * 48,
             size,
-            alpha: 0.65 + depth * 0.3,
+            alpha: 0.72 + depth * 0.26,
             flip: !fromLeft,
             foreground: true
           });
@@ -464,6 +460,8 @@
         const delay = REDUCED_MOTION ? 60 : 220;
         window.setTimeout(() => {
           const word = WORDS[idx];
+          const activeHexGreen = PALETTES[paletteTransition.active ? paletteTransition.to : paletteIdx].hexGreen;
+
           if (word === 'music') {
             const rel = RELEASES[currentReleaseIdx];
             centreEl.innerHTML = `
@@ -478,7 +476,8 @@
               <div class="player-wrap">
                 <iframe
                   title="${rel.title} Bandcamp player"
-                  src="https://bandcamp.com/EmbeddedPlayer/album=${rel.id}/size=small/bgcol=ffffff/linkcol=9ab88a/transparent=true/"
+                  src="https://bandcamp.com/EmbeddedPlayer/album=${rel.id}/size=small/bgcol=1e1914/linkcol=${activeHexGreen}/transparent=true/"
+                  allowtransparency="true"
                   seamless
                 ></iframe>
               </div>
@@ -576,7 +575,7 @@
           }
           lastWheelTime = now;
 
-          if (wheelBurstScore > 950) {
+          if (wheelBurstScore > 900) {
             wheelBurstScore = 0;
             spawnFlock();
           } else {
@@ -620,7 +619,6 @@
         canvas.releasePointerCapture(e.pointerId);
 
         if (!dragMoved) {
-          // Check word click
           const x = e.clientX;
           const y = e.clientY;
           for (const box of wordHitBoxes) {
@@ -632,7 +630,6 @@
           return;
         }
 
-        // Fast fling easter egg
         if (Math.abs(angularVelocity) > 0.14) {
           spawnFlock();
         } else {
@@ -658,23 +655,63 @@
       // Initial content
       renderCentreContent(0);
 
+      function drawCoverImage(img, horizonY, alpha) {
+        if (!img.complete || img.naturalWidth === 0) return false;
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const viewRatio = W / H;
+        let drawW, drawH, drawX, drawY;
+
+        if (viewRatio > imgRatio) {
+          drawW = W;
+          drawH = W / imgRatio;
+          drawX = 0;
+          // Align painted treeline/horizon (~38% down the image) near horizonY
+          drawY = Math.min(0, Math.max(H - drawH, horizonY - drawH * 0.38));
+        } else {
+          drawH = H;
+          drawW = H * imgRatio;
+          drawX = (W - drawW) / 2;
+          drawY = 0;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        ctx.restore();
+        return true;
+      }
+
       // Draw loop
       let lastFrame = performance.now();
       function frame(now) {
         const dt = Math.min(0.05, (now - lastFrame) / 1000);
         lastFrame = now;
 
-        // Smooth palette transition
-        const pLerp = REDUCED_MOTION ? 1 : Math.min(1, dt * 0.75);
-        for (const key of Object.keys(currentPalette)) {
-          for (let i = 0; i < 3; i++) {
-            currentPalette[key][i] = lerp(currentPalette[key][i], targetPalette[key][i], pLerp);
+        // Flock-timed palette cross-fade
+        let blend = 0;
+        if (paletteTransition.active) {
+          paletteTransition.elapsed += dt;
+          if (paletteTransition.elapsed >= 0) {
+            const rawT = Math.min(1, paletteTransition.elapsed / paletteTransition.duration);
+            blend = easeInOut(rawT);
+            const fromP = PALETTES[paletteTransition.from];
+            const toP = PALETTES[paletteTransition.to];
+            for (let i = 0; i < 3; i++) {
+              currentWhite[i] = lerp(fromP.white[i], toP.white[i], blend);
+              currentGreen[i] = lerp(fromP.green[i], toP.green[i], blend);
+            }
+            document.documentElement.style.setProperty('--ink-green', rgb(currentGreen));
+            document.documentElement.style.setProperty('--ink-white', rgb(currentWhite));
+            if (rawT >= 1) {
+              paletteIdx = paletteTransition.to;
+              paletteTransition.active = false;
+            }
           }
         }
 
         // Smooth ring easing
         if (!isDragging) {
-          const ease = REDUCED_MOTION ? 0.35 : 0.13;
+          const ease = REDUCED_MOTION ? 0.35 : 0.14;
           ringAngle += (targetAngle - ringAngle) * ease;
         }
 
@@ -682,59 +719,26 @@
         ctx.scale(DPR, DPR);
         ctx.clearRect(0, 0, W, H);
 
-        const horizonY = H * 0.30;
+        const horizonY = H * 0.35;
 
-        // Sky gradient wash
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
-        skyGrad.addColorStop(0, rgb(currentPalette.skyTop));
-        skyGrad.addColorStop(0.55, rgb(currentPalette.skyMid));
-        skyGrad.addColorStop(1, rgb(currentPalette.skyHor));
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, horizonY + 12);
+        // Watercolour landscape background (with fallback matte fill while loading)
+        ctx.fillStyle = '#1b1611';
+        ctx.fillRect(0, 0, W, H);
 
-        // Ground gradient wash with wobbly hand-painted wet edge
-        const groundGrad = ctx.createLinearGradient(0, horizonY - 8, 0, H);
-        groundGrad.addColorStop(0, rgb(currentPalette.groundTop));
-        groundGrad.addColorStop(1, rgb(currentPalette.groundBot));
-        ctx.fillStyle = groundGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, H);
-        ctx.lineTo(0, horizonY);
-        const steps = 48;
-        for (let i = 0; i <= steps; i++) {
-          const x = (i / steps) * W;
-          const wobble =
-            Math.sin(i * 0.45) * 2.2 +
-            Math.sin(i * 1.15 + 1.3) * 1.3 +
-            Math.cos(i * 2.1) * 0.6;
-          ctx.lineTo(x, horizonY + wobble);
+        if (paletteTransition.active && paletteTransition.elapsed > 0) {
+          drawCoverImage(bgImages[paletteTransition.from], horizonY, 1);
+          drawCoverImage(bgImages[paletteTransition.to], horizonY, blend);
+        } else {
+          drawCoverImage(bgImages[paletteIdx], horizonY, 1);
         }
-        ctx.lineTo(W, H);
-        ctx.closePath();
-        ctx.fill();
 
-        // Soft wet-edge bleed along horizon
-        ctx.strokeStyle = rgb(currentPalette.skyHor, 0.35);
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        for (let i = 0; i <= steps; i++) {
-          const x = (i / steps) * W;
-          const wobble =
-            Math.sin(i * 0.45) * 2.2 +
-            Math.sin(i * 1.15 + 1.3) * 1.3 +
-            Math.cos(i * 2.1) * 0.6;
-          if (i === 0) ctx.moveTo(x, horizonY + wobble);
-          else ctx.lineTo(x, horizonY + wobble);
-        }
-        ctx.stroke();
-
-        // Draw distant birds (behind foreground)
+        // Draw distant birds (above horizon)
         drawBirds(dt, false);
 
         // 3D Ring of 4 words
-        drawRing();
+        drawRing(horizonY);
 
-        // Draw foreground birds
+        // Draw foreground flock birds
         drawBirds(dt, true);
 
         ctx.restore();
@@ -766,55 +770,65 @@
         }
       }
 
-      function drawRing() {
+      function drawRing(horizonY) {
         const isMobile = W < 640;
-        const R = isMobile ? Math.max(W * 1.15, 420) : Math.max(W * 1.35, 1300);
-        const camDist = R * 1.18;
-        const camY = isMobile ? 55 : 95;
-        const fov = isMobile ? W * 1.05 : Math.min(W * 0.92, 1180);
-        const horizonY = H * 0.30;
+        const R = isMobile ? 480 : 1100;
+        const camDist = R * 1.32; // depth ratio back/front = 2.32/0.32 = 7.25
+        const wzFront = camDist - R;
+        const fov = isMobile ? W * 1.02 : Math.min(W * 0.86, 1140);
+        const frontScale = fov / wzFront;
 
-        // Collect all glyphs with depth for painter's algorithm
+        // Position front word neatly near bottom (~91% H), well below centre content
+        const frontSy = H * 0.91;
+        const camY = (frontSy - horizonY) / frontScale;
+
+        // Size front word cleanly so even the longest word ("discography") fits nicely inside viewport
+        const longestMetrics = getWordGlyphMetrics('discography');
+        const maxFitFont = (W * (isMobile ? 0.78 : 0.56)) / (longestMetrics.total / 100);
+        const targetFont = isMobile ? Math.min(58, H * 0.085) : Math.min(96, H * 0.13);
+        const frontFontSize = Math.max(36, Math.min(targetFont, maxFitFont));
+
         const glyphs = [];
         wordHitBoxes = [];
+        const tanFlipThreshold = R / camDist;
 
         WORDS.forEach((word, wIdx) => {
           const baseTheta = wIdx * STEP_ANGLE - ringAngle;
-          // Normalize theta to [-PI, PI]
-          let normTheta = ((baseTheta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+          const normTheta = ((baseTheta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
           const isFront = wIdx === activeWordIdx;
-          const isFarHalf = Math.cos(normTheta) < 0;
 
-          // Keep every word readable left to right
-          const chars = isFarHalf ? word.split('').reverse() : word.split('');
-          const angularSpan = isMobile ? 0.42 : 0.36;
-          const charStep = angularSpan / Math.max(1, chars.length - 1);
+          // Reverse angular traversal whenever d(sx)/d(theta) < 0 so words always read left-to-right
+          const reverseOrder = Math.cos(normTheta) < tanFlipThreshold;
+          const metrics = getWordGlyphMetrics(word);
+          const { chars, offsets } = metrics;
 
           let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
 
-          chars.forEach((ch, cIdx) => {
-            const offset = (cIdx - (chars.length - 1) / 2) * charStep;
-            const theta = normTheta + offset;
+          for (let cIdx = 0; cIdx < chars.length; cIdx++) {
+            const ch = chars[cIdx];
+            const pxOffset = offsets[cIdx] * (frontFontSize / 100);
+            const angularOffset = pxOffset / (R * frontScale);
+            const theta = normTheta + (reverseOrder ? -angularOffset : angularOffset);
+
             const wx = R * Math.sin(theta);
             const wz = camDist - R * Math.cos(theta);
-            if (wz < 30) return;
+            if (wz < 30) continue;
 
             const scale = fov / wz;
             const sx = W * 0.5 + wx * scale;
             const sy = horizonY + camY * scale;
+            const fontSize = frontFontSize * (scale / frontScale);
 
-            // Front word ~300px tall on desktop
-            const baseWorldH = isMobile ? 36 : 62;
-            const fontSize = baseWorldH * scale;
-            const tangentTilt = Math.sin(theta) * (isFarHalf ? -0.18 : 0.18);
+            // Subtle curve tilt following the ring arc
+            const tilt = Math.sin(theta) * (reverseOrder ? -0.14 : 0.14);
 
-            // Fade with distance
-            const distNorm = Math.min(1, Math.max(0, (wz - (camDist - R)) / (2 * R)));
-            const alpha = isFront ? 0.96 : Math.max(0.16, 0.78 - distNorm * 0.58);
+            // Fade softly with distance
+            const distNorm = Math.min(1, Math.max(0, (wz - wzFront) / (2 * R)));
+            const alpha = isFront ? 0.96 : Math.max(0.24, 0.82 - distNorm * 0.54);
 
-            minX = Math.min(minX, sx - fontSize * 0.4);
-            maxX = Math.max(maxX, sx + fontSize * 0.4);
-            minY = Math.min(minY, sy - fontSize * 0.9);
+            minX = Math.min(minX, sx - fontSize * 0.45);
+            maxX = Math.max(maxX, sx + fontSize * 0.45);
+            minY = Math.min(minY, sy - fontSize * 0.95);
             maxY = Math.max(maxY, sy + fontSize * 0.15);
 
             glyphs.push({
@@ -823,18 +837,18 @@
               sy,
               wz,
               fontSize,
-              tilt: tangentTilt,
+              tilt,
               alpha,
               isFront
             });
-          });
+          }
 
           if (minX < maxX) {
             wordHitBoxes.push({ idx: wIdx, x1: minX, y1: minY, x2: maxX, y2: maxY });
           }
         });
 
-        // Draw back-to-front
+        // Painter's algorithm: draw back-to-front
         glyphs.sort((a, b) => b.wz - a.wz);
 
         for (const g of glyphs) {
@@ -845,9 +859,11 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
 
-          const col = g.isFront ? currentPalette.green : currentPalette.white;
+          const col = g.isFront ? currentGreen : currentWhite;
           ctx.fillStyle = rgb(col, g.alpha);
-          ctx.shadowColor = rgb(col, g.alpha * 0.35);
+          ctx.shadowColor = g.isFront
+            ? rgb(col, g.alpha * 0.35)
+            : 'rgba(12, 10, 8, 0.45)';
           ctx.shadowBlur = Math.max(2, g.fontSize * 0.045);
           ctx.fillText(g.ch, 0, 0);
           ctx.restore();
