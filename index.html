@@ -256,6 +256,20 @@
     .news .sub { font-style: italic; color: var(--accent); }
     .rule { width: var(--s4); height: 1px; background: var(--ink-faint); margin: var(--s4) auto; border: 0; }
     .label { font-style: italic; color: var(--ink-soft); }
+    .shows { list-style: none; margin: var(--s2) auto 0; text-align: left; }
+    .shows li {
+      display: grid;
+      grid-template-columns: 4rem 1fr auto;
+      gap: var(--s3);
+      align-items: baseline;
+      padding: var(--s2) 0;
+      border-top: 1px solid var(--ink-faint);
+    }
+    .shows li:last-child { border-bottom: 1px solid var(--ink-faint); }
+    .shows .when { font-style: italic; color: var(--accent); white-space: nowrap; }
+    .shows .city { color: var(--ink-soft); }
+    .shows .note { display: block; font-size: var(--t-sm); font-style: italic; color: var(--ink-faint); }
+    .shows .tix { font-size: var(--t-sm); font-style: italic; }
     .video {
       position: relative;
       display: block;
@@ -509,7 +523,139 @@
       RELEASES[0].cover = 'assets/cover-wshn-480.webp';
       const SHOW_COVERS = RELEASES.every((r) => r.cover);
       const SECTIONS = ['music', 'bio', 'links', 'news'];
-      const VIDEO_ID = 'Inti_d5WR8g';
+      // ---------- Content Willem can edit from a Google Sheet ----------
+      // Paste the two "Publish to web" CSV links here (File > Share > Publish to web > choose the tab > CSV).
+      // Leave them empty to use the built-in content below.
+      const SHEET = {
+        latest: '',
+        shows: ''
+      };
+
+      // Built-in content, used until the sheet loads, or if it can't be reached
+      const DEFAULT_LATEST = {
+        headline: 'What Should Happen Next?',
+        subline: 'new album, out now',
+        link: 'https://willemjamescowan.bandcamp.com/album/what-should-happen-next',
+        image: '',
+        video: 'https://www.youtube.com/watch?v=Inti_d5WR8g',
+        video_title: '“Back to the City,” live from the roof'
+      };
+      let LATEST = { ...DEFAULT_LATEST };
+      let SHOWS = [];
+
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function safeUrl(v) {
+        const u = String(v || '').trim();
+        return /^https?:\/\//i.test(u) ? u : '';
+      }
+      function youtubeId(v) {
+        const u = String(v || '').trim();
+        if (/^[\w-]{11}$/.test(u)) return u;
+        const m = u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+        return m ? m[1] : '';
+      }
+
+      // Small CSV reader that handles quotes and commas inside cells
+      function parseCSV(text) {
+        const rows = [];
+        let row = [], cell = '', q = false;
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          if (q) {
+            if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+            else if (c === '"') q = false;
+            else cell += c;
+          } else if (c === '"') q = true;
+          else if (c === ',') { row.push(cell); cell = ''; }
+          else if (c === '\n' || c === '\r') {
+            if (c === '\r' && text[i + 1] === '\n') i++;
+            row.push(cell); rows.push(row); row = []; cell = '';
+          } else cell += c;
+        }
+        if (cell || row.length) { row.push(cell); rows.push(row); }
+        return rows.map((r) => r.map((x) => x.trim())).filter((r) => r.some(Boolean));
+      }
+
+      function parseDate(v) {
+        const t = String(v || '').trim();
+        let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+        m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); // Google's US-style month/day/year
+        if (m) return new Date(+m[3], +m[1] - 1, +m[2]);
+        const d = new Date(t);
+        return isNaN(d) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+
+      function readLatest(rows) {
+        const out = { ...DEFAULT_LATEST };
+        let any = false;
+        rows.forEach(([key, value]) => {
+          const k = String(key || '').toLowerCase().replace(/[^a-z_]/g, '');
+          if (k in out && k !== '') { out[k] = value || ''; any = true; }
+        });
+        return any ? out : null;
+      }
+
+      function readShows(rows) {
+        if (!rows.length) return [];
+        const head = rows[0].map((h) => h.toLowerCase());
+        const col = (name) => head.findIndex((h) => h.includes(name));
+        const iDate = col('date'), iCity = col('city'), iVenue = col('venue'), iTix = col('ticket'), iNote = col('note');
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        return rows.slice(1).map((r) => ({
+          date: parseDate(r[iDate]),
+          city: r[iCity] || '',
+          venue: r[iVenue] || '',
+          tickets: safeUrl(r[iTix]),
+          note: iNote >= 0 ? r[iNote] || '' : ''
+        }))
+          .filter((sh) => sh.date && sh.date >= today && (sh.city || sh.venue))
+          .sort((a, b) => a.date - b.date);
+      }
+
+      async function fetchCSV(url) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 7000);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+          if (!res.ok) throw new Error(res.status);
+          return parseCSV(await res.text());
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function restoreCache() {
+        try {
+          const c = JSON.parse(localStorage.getItem('wjc-sheet') || 'null');
+          if (!c) return;
+          if (c.latest) LATEST = { ...DEFAULT_LATEST, ...c.latest };
+          if (Array.isArray(c.shows)) {
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            SHOWS = c.shows.map((sh) => ({ ...sh, date: new Date(sh.date) })).filter((sh) => sh.date >= today);
+          }
+        } catch (_) {}
+      }
+
+      async function loadSheet() {
+        if (!SHEET.latest && !SHEET.shows) return;
+        const before = JSON.stringify([LATEST, SHOWS]);
+        const [latestRows, showRows] = await Promise.all([
+          SHEET.latest ? fetchCSV(SHEET.latest).catch(() => null) : null,
+          SHEET.shows ? fetchCSV(SHEET.shows).catch(() => null) : null
+        ]);
+        if (latestRows) { const l = readLatest(latestRows); if (l) LATEST = l; }
+        if (showRows) SHOWS = readShows(showRows);
+        try { localStorage.setItem('wjc-sheet', JSON.stringify({ latest: LATEST, shows: SHOWS })); } catch (_) {}
+        // Refresh the page if Willem changed something and the visitor is looking at it
+        if (JSON.stringify([LATEST, SHOWS]) !== before && SECTIONS[currentSection] === 'news') {
+          renderInto(currentSection);
+        }
+      }
+
+      restoreCache();
 
       let currentRelease = 0;
       let currentSection = 0;
@@ -571,27 +717,52 @@
           <ul class="links">
             <li><a href="https://willemjamescowan.bandcamp.com/" target="_blank" rel="noopener"><span class="draw">Bandcamp</span></a></li>
             <li><a href="https://willemjamescowan.bandcamp.com/merch" target="_blank" rel="noopener"><span class="draw">Merch</span></a></li>
-            <li><a href="https://www.youtube.com/watch?v=${VIDEO_ID}" target="_blank" rel="noopener"><span class="draw">YouTube</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=Inti_d5WR8g" target="_blank" rel="noopener"><span class="draw">YouTube</span></a></li>
             <li><a href="https://www.facebook.com/willemjamescowan/" target="_blank" rel="noopener"><span class="draw">Facebook</span></a></li>
             <li><a href="https://willemjamescowan.bandcamp.com/contact?b=4081548172&n=Willem%20James%20Cowan" target="_blank" rel="noopener"><span class="draw">Contact</span></a></li>
           </ul>`;
       }
 
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function showsHTML() {
+        if (!SHOWS.length) return '';
+        return `
+            <hr class="rule" />
+            <p class="label">upcoming shows</p>
+            <ul class="shows">
+              ${SHOWS.map((sh) => `
+                <li>
+                  <span class="when">${MONTHS[sh.date.getMonth()]} ${sh.date.getDate()}</span>
+                  <span class="where">${esc(sh.venue)}${sh.venue && sh.city ? ', ' : ''}<span class="city">${esc(sh.city)}</span>${sh.note ? ` <span class="note">${esc(sh.note)}</span>` : ''}</span>
+                  ${sh.tickets ? `<a class="tix" href="${esc(sh.tickets)}" target="_blank" rel="noopener"><span class="draw">tickets</span></a>` : '<span class="tix"></span>'}
+                </li>`).join('')}
+            </ul>`;
+      }
+
       function newsHTML() {
+        const L = LATEST;
+        const link = safeUrl(L.link);
+        const img = safeUrl(L.image);
+        const vid = youtubeId(L.video);
+        const open = (inner, cls = '') => link ? `<a ${cls ? `class="${cls}" ` : ''}href="${esc(link)}" target="_blank" rel="noopener">${inner}</a>` : (cls ? `<div class="${cls}">${inner}</div>` : inner);
+        const picture = img
+          ? `<img src="${esc(img)}" alt="${esc(L.headline)}" loading="lazy" />`
+          : `<img src="assets/cover-wshn-480.webp" srcset="assets/cover-wshn-480.webp 480w, assets/cover-wshn-960.webp 960w"
+                   sizes="15rem" width="480" height="480" alt="What Should Happen Next? album cover" />`;
         return `
           <div class="news">
-            <a class="cover-link" href="https://willemjamescowan.bandcamp.com/album/what-should-happen-next" target="_blank" rel="noopener">
-              <img src="assets/cover-wshn-480.webp" srcset="assets/cover-wshn-480.webp 480w, assets/cover-wshn-960.webp 960w"
-                   sizes="15rem" width="480" height="480" alt="What Should Happen Next? album cover" />
-            </a>
-            <h2><a href="https://willemjamescowan.bandcamp.com/album/what-should-happen-next" target="_blank" rel="noopener"><span class="draw">What Should Happen Next?</span></a></h2>
-            <p class="sub">new album, out now</p>
+            ${open(picture, 'cover-link')}
+            ${L.headline ? `<h2>${open(`<span class="draw">${esc(L.headline)}</span>`)}</h2>` : ''}
+            ${L.subline ? `<p class="sub">${esc(L.subline)}</p>` : ''}
+            ${showsHTML()}
+            ${vid ? `
             <hr class="rule" />
-            <p class="label">“Back to the City,” live from the roof</p>
-            <button class="video" type="button" aria-label="Play Back to the City, live from the roof"
-                    style="background-image:url('https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg')">
+            ${L.video_title ? `<p class="label">${esc(L.video_title)}</p>` : ''}
+            <button class="video" type="button" data-video="${vid}" aria-label="Play ${esc(L.video_title || 'video')}"
+                    style="background-image:url('https://i.ytimg.com/vi/${vid}/hqdefault.jpg')">
               <span class="play"><span></span></span>
-            </button>
+            </button>` : ''}
           </div>`;
       }
 
@@ -645,7 +816,7 @@
           video.addEventListener('click', () => {
             const wrap = document.createElement('div');
             wrap.className = 'video';
-            wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&rel=0" title="Back to the City, live from the roof"
+            wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${video.dataset.video}?autoplay=1&rel=0" title="${esc(LATEST.video_title || 'Video')}"
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
             video.replaceWith(wrap);
           }, { once: true });
@@ -760,6 +931,7 @@
 
       currentSection = -1;
       showSection(sectionFromHash(), { instant: true, push: false });
+      loadSheet();
 
       // Warm up images for the other sections once the page has settled
       window.addEventListener('load', () => {
