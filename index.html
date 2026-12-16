@@ -50,6 +50,7 @@
     @property --accent { syntax: '<color>'; inherits: true; initial-value: #b3cc9c; }
 
     :root {
+      --paper: #f6f1e6; /* white border around pictures, like a print */
       /* colour */
       --bg: #2a2013;
       --ink: #efe8d8;
@@ -184,6 +185,7 @@
     /* music */
     .music { text-align: center; }
     .release-cover {
+      border: 6px solid var(--paper);
       width: min(100%, 13rem);
       aspect-ratio: 1;
       margin: 0 auto var(--s4);
@@ -203,15 +205,58 @@
     .release:hover, .release[aria-pressed='true'] { color: var(--ink); }
     .release .year { font-style: italic; font-size: var(--t-sm); color: var(--ink-faint); margin-left: var(--s2); }
     .release[aria-pressed='true'] .draw { background-image: linear-gradient(var(--accent), var(--accent)); }
-    .player { width: min(100%, 400px); margin: var(--s4) auto 0; }
-    .player iframe { display: block; width: 100%; height: 120px; border: 0; margin: 0 auto; }
-    @media (max-width: 559px) {
-      .player iframe { height: 42px; }
+    .player-slot { width: min(100%, 26rem); height: 42px; margin: var(--s4) auto 0; }
+
+    /* The one player that keeps playing across sections */
+    .dock {
+      position: absolute;
+      z-index: 4;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--quick) var(--ease);
     }
+    .dock iframe { display: block; width: 100%; height: 42px; border: 0; }
+    .dock.in-slot { visibility: visible; opacity: 1; pointer-events: auto; }
+    .dock.in-slot.moving { opacity: 0; pointer-events: none; transition-duration: 120ms; }
+    .dock.docked {
+      position: fixed;
+      left: 50%;
+      bottom: max(var(--s3), env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(26rem, calc(100vw - 2 * var(--s3)));
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      padding: var(--s1) 2.25rem var(--s1) var(--s1);
+      background: color-mix(in srgb, var(--bg), #000 22%);
+      border: 1px solid var(--ink-faint);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      animation: dock-in var(--slow) var(--ease) both;
+    }
+    @keyframes dock-in {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .dock-close {
+      display: none;
+      position: absolute;
+      right: var(--s1);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2rem;
+      height: 2rem;
+      color: var(--ink-soft);
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .dock-close:hover { color: var(--ink); }
+    .dock.docked .dock-close { display: block; }
+    body.has-dock { padding-bottom: 5rem; }
 
     /* bio */
     .bio { text-align: left; }
-    .bio .portrait { display: block; width: min(100%, 11rem); height: auto; aspect-ratio: 400 / 502; margin: 0 auto var(--s4); }
+    .bio .portrait { display: block; width: min(100%, 11rem); height: auto; aspect-ratio: 400 / 502; margin: 0 auto var(--s4); border: 6px solid var(--paper); box-sizing: content-box; }
     .bio p { text-wrap: pretty; }
     .bio p + p { margin-top: var(--s3); }
     .bio .portrait { will-change: translate; margin-bottom: calc(var(--s4) + 22px) !important; }
@@ -246,7 +291,7 @@
 
     /* latest */
     .news { text-align: center; }
-    .cover-link { display: block; width: min(100%, 15rem); margin: 0 auto; overflow: hidden; }
+    .cover-link { display: block; width: min(100%, 15rem); margin: 0 auto; overflow: hidden; border: 6px solid var(--paper); }
     .cover-link img { display: block; width: 100%; height: auto; aspect-ratio: 1; animation: breathe 32s ease-in-out infinite alternate; transform-origin: 62% 38%; }
     @keyframes breathe {
       from { transform: scale(1); }
@@ -278,6 +323,7 @@
       aspect-ratio: 16 / 9;
       background: #0d0b08 center / cover no-repeat;
       overflow: hidden;
+      border: 6px solid var(--paper);
     }
     .video .play {
       position: absolute;
@@ -448,6 +494,10 @@
   <main>
     <div class="panel" id="panel" aria-live="polite"></div>
   </main>
+
+  <div class="dock" id="dock" role="region" aria-label="Music player">
+    <button class="dock-close" type="button" aria-label="Stop and close the player">×</button>
+  </div>
 
   <canvas id="flock" aria-hidden="true"></canvas>
   <div class="glow" aria-hidden="true"></div>
@@ -674,19 +724,79 @@
       const panel = document.getElementById('panel');
       const navButtons = [...document.querySelectorAll('nav button')];
 
-      // Bandcamp's larger player collapses into a tiny, left-aligned strip on narrow screens,
-      // so phones get Bandcamp's slim player, which stretches the full width.
-      const narrowMQ = window.matchMedia('(max-width: 559px)');
+      // One slim Bandcamp player for the whole visit. It is never moved or rebuilt when you change
+      // section (that would stop the music); it sits in its slot on the music page and becomes a
+      // small bar at the bottom of the screen everywhere else once someone has played something.
       function playerSrc(id) {
         const link = PALETTES[paletteIdx].accent.slice(1);
         const bg = PALETTES[paletteIdx].bg.slice(1);
-        if (narrowMQ.matches) {
-          return `https://bandcamp.com/EmbeddedPlayer/album=${id}/size=small/bgcol=${bg}/linkcol=${link}/transparent=true/`;
-        }
-        return `https://bandcamp.com/EmbeddedPlayer/album=${id}/size=large/bgcol=${bg}/linkcol=${link}/artwork=${SHOW_COVERS ? 'none' : 'small'}/tracklist=false/transparent=true/`;
+        return `https://bandcamp.com/EmbeddedPlayer/album=${id}/size=small/bgcol=${bg}/linkcol=${link}/transparent=true/`;
       }
-      const onBreakpoint = () => { if (SECTIONS[currentSection] === 'music') showSection(currentSection, { instant: true, push: false }); };
-      if (narrowMQ.addEventListener) narrowMQ.addEventListener('change', onBreakpoint);
+
+      const dock = document.getElementById('dock');
+      let dockFrame = null;
+      let dockTouched = false;   // someone pressed something inside the player
+      let dockAlbum = null;
+
+      function ensureDock(rel) {
+        if (dockFrame && dockAlbum === rel.id) return;
+        if (!dockFrame) {
+          dockFrame = document.createElement('iframe');
+          dockFrame.setAttribute('seamless', '');
+          dockFrame.allow = 'autoplay';
+          dock.insertBefore(dockFrame, dock.firstChild);
+        }
+        dockAlbum = rel.id;
+        dockFrame.title = `${rel.title} on Bandcamp`;
+        dockFrame.src = playerSrc(rel.id);
+      }
+
+      function placeDock() {
+        // Decide docked or not first, so the page's bottom padding is settled before measuring the slot
+        const willDock = !!dockFrame && dockTouched && SECTIONS[currentSection] !== 'music';
+        document.body.classList.toggle('has-dock', willDock);
+        placeDockInner();
+      }
+      // Layout position, ignoring any animation transforms in progress
+      function pagePos(el) {
+        let x = 0, y = 0;
+        for (let n = el; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+        return { x, y };
+      }
+      function placeDockInner() {
+        if (!dockFrame) { dock.className = 'dock'; return; }
+        const slot = SECTIONS[currentSection] === 'music' ? panel.querySelector('.player-slot') : null;
+        if (slot) {
+          const pos = pagePos(slot);
+          dock.className = 'dock in-slot';
+          dock.style.top = `${pos.y}px`;
+          dock.style.left = `${pos.x}px`;
+          dock.style.width = `${slot.offsetWidth}px`;
+        } else if (dockTouched) {
+          dock.className = 'dock docked';
+          dock.style.top = dock.style.left = dock.style.width = '';
+        } else {
+          dock.className = 'dock';
+        }
+      }
+      function hideDockForMove() {
+        if (dock.classList.contains('in-slot')) dock.classList.add('moving');
+      }
+
+      // A click inside the cross-site player shows up as this page losing focus to the iframe
+      window.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (dockFrame && document.activeElement === dockFrame) dockTouched = true;
+        }, 0);
+      });
+      dock.querySelector('.dock-close').addEventListener('click', () => {
+        dockFrame.remove();
+        dockFrame = null;
+        dockAlbum = null;
+        dockTouched = false;
+        placeDock();
+      });
+      window.addEventListener('resize', () => placeDock());
 
       function musicHTML() {
         const rel = RELEASES[currentRelease];
@@ -698,9 +808,7 @@
                 <span class="title draw">${r.title}</span><span class="year">${r.year}</span>
               </button></li>`).join('')}
           </ul>
-          <div class="player">
-            <iframe title="${rel.title} on Bandcamp" src="${playerSrc(rel.id)}" loading="lazy" seamless></iframe>
-          </div>
+          <div class="player-slot" aria-hidden="true"></div>
         </div>`;
       }
 
@@ -804,9 +912,7 @@
             if (idx === currentRelease) return;
             currentRelease = idx;
             panel.querySelectorAll('.release').forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
-            const frame = panel.querySelector('.player iframe');
-            frame.title = `${RELEASES[idx].title} on Bandcamp`;
-            frame.src = playerSrc(RELEASES[idx].id);
+            ensureDock(RELEASES[idx]);
             const coverBox = panel.querySelector('.release-cover');
             if (coverBox) {
               const old = coverBox.querySelector('img');
@@ -882,6 +988,9 @@
       function renderInto(idx) {
         panel.innerHTML = RENDER[idx]();
         wirePanel();
+        if (SECTIONS[idx] === 'music') ensureDock(RELEASES[currentRelease]);
+        // Place the player once the new section has laid out
+        requestAnimationFrame(() => requestAnimationFrame(placeDock));
       }
 
       function showSection(idx, { instant = false, push = true } = {}) {
@@ -897,6 +1006,7 @@
           panel.classList.remove('is-hidden');
         };
         if (instant || REDUCED_MOTION) return swap();
+        hideDockForMove();
         panel.classList.add('is-hidden');
         swapTimer = setTimeout(swap, 280);
       }
@@ -909,6 +1019,7 @@
         if (REDUCED_MOTION) { renderInto(idx); panel.style.transform = ''; panel.style.opacity = ''; return; }
         const out = 'transform 240ms cubic-bezier(0.4, 0, 1, 1), opacity 240ms ease';
         const inn = 'transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 420ms ease';
+        hideDockForMove();
         panel.style.transition = out;
         panel.style.transform = `translateX(${-dir * 28}vw)`;
         panel.style.opacity = '0';
@@ -921,6 +1032,7 @@
           panel.style.transition = inn;
           panel.style.transform = 'translateX(0)';
           panel.style.opacity = '1';
+          setTimeout(placeDock, 540);
         }, 240);
       }
 
@@ -1314,7 +1426,7 @@
         if (!axis) {
           if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
           axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
-          if (axis === 'x') { clearTimeout(swapTimer); panel.style.transition = 'none'; }
+          if (axis === 'x') { clearTimeout(swapTimer); panel.style.transition = 'none'; hideDockForMove(); }
         }
         if (axis !== 'x') return;
         const now = performance.now();
@@ -1343,6 +1455,7 @@
           panel.style.transition = 'transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 300ms ease';
           panel.style.transform = 'translateX(0)';
           panel.style.opacity = '1';
+          setTimeout(placeDock, 430);
         }
       }
       window.addEventListener('touchend', endSwipe, { passive: true });
@@ -1351,7 +1464,7 @@
       // A bird lifts off wherever you click or tap on an empty spot
       let lastLift = 0;
       document.addEventListener('click', (e) => {
-        if (e.target.closest('a, button, iframe, input, textarea, nav, .video')) return;
+        if (e.target.closest('a, button, iframe, input, textarea, nav, .video, .dock')) return;
         if (String(window.getSelection && window.getSelection()).length) return;
         const now = performance.now();
         if (now - lastLift < 180) return;
