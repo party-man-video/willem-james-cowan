@@ -211,6 +211,12 @@
     .bio .portrait { display: block; width: min(100%, 11rem); height: auto; aspect-ratio: 400 / 502; margin: 0 auto var(--s4); }
     .bio p { text-wrap: pretty; }
     .bio p + p { margin-top: var(--s3); }
+    .bio .portrait { will-change: translate; margin-bottom: calc(var(--s4) + 22px) !important; }
+    .bio blockquote .line { display: block; opacity: 0; translate: 0 6px; transition: opacity 1.1s var(--ease), translate 1.1s var(--ease); }
+    .bio blockquote.is-read .line { opacity: 1; translate: 0 0; }
+    .bio blockquote.is-read .line:nth-child(2) { transition-delay: 0.45s; }
+    .bio blockquote.is-read .line:nth-child(3) { transition-delay: 0.9s; }
+    .bio blockquote.is-read .line:nth-child(4) { transition-delay: 1.35s; }
     .bio blockquote {
       font-style: italic;
       color: var(--accent);
@@ -237,8 +243,12 @@
 
     /* latest */
     .news { text-align: center; }
-    .cover-link { display: block; width: min(100%, 15rem); margin: 0 auto; }
-    .cover-link img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+    .cover-link { display: block; width: min(100%, 15rem); margin: 0 auto; overflow: hidden; }
+    .cover-link img { display: block; width: 100%; height: auto; aspect-ratio: 1; animation: breathe 32s ease-in-out infinite alternate; transform-origin: 62% 38%; }
+    @keyframes breathe {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
     .news h2 { font-weight: 500; font-size: var(--t-md); margin-top: var(--s3); line-height: 1.25; }
     .news .sub { font-style: italic; color: var(--accent); }
     .rule { width: var(--s4); height: 1px; background: var(--ink-faint); margin: var(--s4) auto; border: 0; }
@@ -295,7 +305,7 @@
     /* Soft light that drifts slowly over the flat colour */
     .glow {
       position: fixed;
-      inset: 0;
+      inset: -24px;
       z-index: -1;
       pointer-events: none;
       overflow: hidden;
@@ -331,6 +341,28 @@
       100% { transform: translate3d(-33.3vw, -6.7vh, 0) scale(1.1); }
     }
 
+    /* A faint warm lamp that trails the mouse (desktop only) */
+    .lamp {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 70vmax;
+      height: 70vmax;
+      margin: -35vmax 0 0 -35vmax;
+      border-radius: 50%;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--bg), #f6ecd2 7%), transparent);
+      opacity: 0;
+      transition: opacity 1.2s var(--ease);
+      will-change: transform;
+    }
+    .lamp.is-on { opacity: 1; }
+
+    /* Very gentle depth: glow and grain shift a few pixels with tilt or mouse */
+    .glow { translate: calc(var(--px, 0) * 9px) calc(var(--py, 0) * 9px); }
+    .grain { translate: calc(var(--px, 0) * -4px) calc(var(--py, 0) * -4px); }
+
     /* Paper grain, kept very light so flat colour reads like print. It drifts very slowly. */
     .grain {
       position: fixed;
@@ -348,6 +380,13 @@
       33%  { transform: translate3d(-4.44%, 3.33%, 0); }
       66%  { transform: translate3d(3.33%, -2.22%, 0); }
       100% { transform: translate3d(-2.22%, -4.44%, 0); }
+    }
+
+    /* The name inks in, letter by letter, on a first visit */
+    .name.ink .ch { display: inline-block; animation: ink 0.9s var(--ease) both; white-space: pre; }
+    @keyframes ink {
+      from { opacity: 0; translate: 0 3px; }
+      to { opacity: 1; translate: 0 0; }
     }
 
     /* Hold the page until the fonts are in, so nothing swaps or jumps */
@@ -370,13 +409,15 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
+      .bio blockquote .line { opacity: 1; translate: none; }
+      .lamp { display: none; }
     }
   </style>
 </head>
 <body class="fonts-loading">
   <script>setTimeout(function(){document.body.classList.remove('fonts-loading')},900);if(document.fonts){document.fonts.ready.then(function(){document.body.classList.remove('fonts-loading')})}</script>
   <header>
-    <h1 class="name">Willem James Cowan</h1>
+    <h1 class="name" aria-label="Willem James Cowan">Willem James Cowan</h1>
     <nav aria-label="Sections">
       <ul>
         <li><button type="button" data-section="music" aria-current="true"><span class="draw">music</span></button></li>
@@ -393,6 +434,7 @@
 
   <canvas id="flock" aria-hidden="true"></canvas>
   <div class="glow" aria-hidden="true"></div>
+  <div class="lamp" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <script>
@@ -409,26 +451,55 @@
         { bg: '#311e15', accent: '#adcba0' }  // clay
       ];
       let paletteIdx = 0;
+      let tint = null; // a release's own background colour, while on the music page
       const root = document.documentElement;
       const themeMeta = document.querySelector('meta[name="theme-color"]');
 
+      function mixHex(a, b, t) {
+        const pa = a.match(/\w\w/g).map((h) => parseInt(h, 16));
+        const pb = b.match(/\w\w/g).map((h) => parseInt(h, 16));
+        return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+      }
+      function updateColours() {
+        const p = PALETTES[paletteIdx];
+        // A release tint blends with the time-of-day colour rather than replacing it
+        const bg = tint ? mixHex(p.bg, tint, 0.65) : p.bg;
+        root.style.setProperty('--bg', bg);
+        root.style.setProperty('--accent', p.accent);
+        themeMeta.setAttribute('content', bg);
+      }
       function applyPalette(i) {
         paletteIdx = i;
-        const p = PALETTES[i];
-        root.style.setProperty('--bg', p.bg);
-        root.style.setProperty('--accent', p.accent);
-        themeMeta.setAttribute('content', p.bg);
+        updateColours();
+      }
+      function setTint(colour) {
+        if (tint === colour) return;
+        tint = colour;
+        updateColours();
       }
       function nextPalette() {
         applyPalette((paletteIdx + 1) % PALETTES.length);
       }
 
+      // Colour by time of day: umber in the morning, olive in the afternoon,
+      // walnut in the evening, near-black at night. The flock still moves it on from there.
+      function paletteForHour(h) {
+        if (h >= 5 && h < 11) return 0;   // umber
+        if (h >= 11 && h < 17) return 4;  // olive
+        if (h >= 17 && h < 21) return 3;  // walnut
+        return 2;                         // near-black
+      }
+      root.style.transition = 'none';
+      applyPalette(paletteForHour(new Date().getHours()));
+      requestAnimationFrame(() => requestAnimationFrame(() => { root.style.transition = ''; }));
+
       const RELEASES = [
-        { title: 'What Should Happen Next?', year: '2026', id: '1496777115' },
-        { title: 'Mourning in the Morningtime', year: '2022', id: '3498317936' },
-        { title: 'Panic Attack / Lost My Mind', year: '2020, single', id: '3507983381' },
-        { title: 'Stay a Little Longer', year: '2019, EP', id: '2656944447' },
-        { title: 'Friends of the Cove', year: '2018, EP', id: '1515025765' }
+        // tint: the background each release fades to. Update from each cover once they're in.
+        { title: 'What Should Happen Next?', year: '2026', id: '1496777115', tint: '#23251a' },
+        { title: 'Mourning in the Morningtime', year: '2022', id: '3498317936', tint: '#1c1e21' },
+        { title: 'Panic Attack / Lost My Mind', year: '2020, single', id: '3507983381', tint: '#2b1a17' },
+        { title: 'Stay a Little Longer', year: '2019, EP', id: '2656944447', tint: '#1f2419' },
+        { title: 'Friends of the Cove', year: '2018, EP', id: '1515025765', tint: '#1a2224' }
       ];
       // Covers for the music page. Add a 'cover' path to every release (e.g. 'assets/covers/mourning.webp')
       // and the cover appears above the list. Until every release has one, the Bandcamp player shows its own art.
@@ -471,7 +542,7 @@
                  sizes="11rem" width="400" height="502" alt="Black and white portrait of Willem James Cowan" />
             <p>In a Willem James Cowan song, the entire world spills out from the smallest detail. He never sacrifices the vividness of the narrative for a borrowed platitude or a hackneyed phrase.</p>
             <p>Writing and recording in London, Ontario, Cowan draws inspiration from great wordsmiths like Elliott Smith, Dan Mangan, Joni Mitchell, and Sufjan Stevens. He lets his characters breathe in the verses and choruses, and he’s laser-focused on the emotion and authenticity tucked into the dark corners of his stories. In “Apartment” he sings of nostalgia and how we are haunted by the ones we’ve loved:</p>
-            <blockquote>Three years from tonight<br />I won’t remember your body<br />But I will remember your light<br />Alone in an airport lobby</blockquote>
+            <blockquote><span class="line">Three years from tonight</span><span class="line">I won’t remember your body</span><span class="line">But I will remember your light</span><span class="line">Alone in an airport lobby</span></blockquote>
             <p>His taut hooks and driving rhythms draw us into the narrative, rooting for the characters as they careen toward salvation or demise.</p>
             <p>Cowan’s process is varied but often begins with a few chords and a mumbled melody until something sticks. Perhaps his focus on lyrics stems from his discomfort with placeholders. Where many songwriters start with nonsense or simple phrases and write the final lyrics in the editing stage, Cowan’s unfold as the song progresses. The story never takes a back seat to the overall creation, and the songs carry this clarity into the studio and the live show.</p>
             <p>Cowan’s alternately confessional and celebratory show has graced the stage of NXNE, VENUExVENUE, and Summerfolk, where he left audiences wondering whether they want to cry sad or happy tears.</p>
@@ -513,9 +584,29 @@
       }
 
       function wirePanel() {
+        const list = panel.querySelector('.releases');
+        if (list) {
+          setTint(RELEASES[currentRelease].tint);
+          // Preview a release's colour on hover; settle back to the selected one after
+          let previewTimer = null;
+          list.addEventListener('pointerover', (e) => {
+            const btn = e.target.closest('.release');
+            if (!btn || e.pointerType !== 'mouse') return;
+            clearTimeout(previewTimer);
+            setTint(RELEASES[Number(btn.dataset.idx)].tint);
+          });
+          list.addEventListener('pointerleave', () => {
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(() => setTint(RELEASES[currentRelease].tint), 500);
+          });
+        } else {
+          setTint(null);
+        }
+        wireBio();
         panel.querySelectorAll('.release').forEach((btn) => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.idx);
+            setTint(RELEASES[idx].tint);
             if (idx === currentRelease) return;
             currentRelease = idx;
             panel.querySelectorAll('.release').forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
@@ -548,6 +639,32 @@
           }, { once: true });
         }
       }
+
+      // Bio: lyric lines appear as you reach them; the portrait drifts a little slower than the text
+      let lyricObserver = null;
+      function wireBio() {
+        if (lyricObserver) { lyricObserver.disconnect(); lyricObserver = null; }
+        const quote = panel.querySelector('.bio blockquote');
+        if (!quote) return;
+        if (REDUCED_MOTION || !('IntersectionObserver' in window)) { quote.classList.add('is-read'); return; }
+        lyricObserver = new IntersectionObserver((entries) => {
+          if (entries.some((en) => en.isIntersecting)) {
+            quote.classList.add('is-read');
+            lyricObserver.disconnect();
+          }
+        }, { rootMargin: '0px 0px -18% 0px' });
+        lyricObserver.observe(quote);
+      }
+      let portraitTick = false;
+      window.addEventListener('scroll', () => {
+        if (REDUCED_MOTION || portraitTick) return;
+        portraitTick = true;
+        requestAnimationFrame(() => {
+          portraitTick = false;
+          const img = panel.querySelector('.bio .portrait');
+          if (img) img.style.translate = `0 ${Math.min(22, window.scrollY * 0.06).toFixed(1)}px`;
+        });
+      }, { passive: true });
 
       const RENDER = [musicHTML, bioHTML, linksHTML, newsHTML];
       const SLUGS = ['music', 'bio', 'links', 'latest'];
@@ -638,6 +755,70 @@
           ['assets/cover-wshn-480.webp', ...RELEASES.map((r) => r.cover).filter(Boolean)].forEach((src) => { new Image().src = src; });
         }, 600);
       });
+
+      // ---------- Ambient: cursor lamp and gentle depth ----------
+      const lamp = document.querySelector('.lamp');
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      let lampX = innerWidth / 2, lampY = innerHeight / 2, lampTX = lampX, lampTY = lampY;
+      let depthX = 0, depthY = 0, depthTX = 0, depthTY = 0;
+      let ambientRunning = false;
+
+      function ambientFrame() {
+        lampX += (lampTX - lampX) * 0.06;
+        lampY += (lampTY - lampY) * 0.06;
+        depthX += (depthTX - depthX) * 0.05;
+        depthY += (depthTY - depthY) * 0.05;
+        if (finePointer) lamp.style.transform = `translate3d(${lampX.toFixed(1)}px, ${lampY.toFixed(1)}px, 0)`;
+        root.style.setProperty('--px', depthX.toFixed(3));
+        root.style.setProperty('--py', depthY.toFixed(3));
+        const settled = Math.abs(lampTX - lampX) < 0.5 && Math.abs(lampTY - lampY) < 0.5 &&
+                        Math.abs(depthTX - depthX) < 0.002 && Math.abs(depthTY - depthY) < 0.002;
+        if (settled) { ambientRunning = false; return; }
+        requestAnimationFrame(ambientFrame);
+      }
+      function wakeAmbient() {
+        if (ambientRunning) return;
+        ambientRunning = true;
+        requestAnimationFrame(ambientFrame);
+      }
+
+      if (!REDUCED_MOTION) {
+        if (finePointer) {
+          window.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            lampTX = e.clientX;
+            lampTY = e.clientY;
+            if (!lamp.classList.contains('is-on')) { lampX = lampTX; lampY = lampTY; lamp.classList.add('is-on'); }
+            depthTX = (e.clientX / innerWidth - 0.5) * 2;
+            depthTY = (e.clientY / innerHeight - 0.5) * 2;
+            wakeAmbient();
+          }, { passive: true });
+          document.addEventListener('pointerleave', () => lamp.classList.remove('is-on'));
+        } else if ('DeviceOrientationEvent' in window) {
+          // Phones: tilt shifts the layers a few pixels. (iPhones need a permission prompt for this, so they simply stay still.)
+          let baseB = null, baseG = null;
+          window.addEventListener('deviceorientation', (e) => {
+            if (e.beta == null || e.gamma == null) return;
+            if (baseB === null) { baseB = e.beta; baseG = e.gamma; }
+            depthTX = Math.max(-1, Math.min(1, (e.gamma - baseG) / 25));
+            depthTY = Math.max(-1, Math.min(1, (e.beta - baseB) / 25));
+            wakeAmbient();
+          }, { passive: true });
+        }
+      }
+
+      // ---------- The name inks in on a first visit ----------
+      (function inkName() {
+        if (REDUCED_MOTION) return;
+        let seen = false;
+        try { seen = localStorage.getItem('wjc-seen') === '1'; localStorage.setItem('wjc-seen', '1'); } catch (_) {}
+        if (seen) return;
+        const nameEl = document.querySelector('.name');
+        const text = nameEl.textContent;
+        nameEl.innerHTML = [...text].map((c, i) =>
+          `<span class="ch" aria-hidden="true" style="animation-delay:${(0.25 + i * 0.045).toFixed(3)}s">${c}</span>`).join('');
+        nameEl.classList.add('ink');
+      })();
 
       // ---------- Flock: only appears on a quick scroll or swipe ----------
       const canvas = document.getElementById('flock');
