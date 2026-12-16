@@ -8,9 +8,19 @@
   <meta name="theme-color" content="#2a2013" />
   <meta property="og:title" content="Willem James Cowan" />
   <meta property="og:description" content="Wordy, catchy, vulnerable folk rock. New album What Should Happen Next? out now." />
-  <meta property="og:image" content="assets/cover-wshn-960.webp" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="What Should Happen Next? album cover by Willem James Cowan" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
 
   <link rel="preload" href="assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/eb-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
 
   <style>
     @font-face {
@@ -36,75 +46,111 @@
     }
 
     :root {
+      /* colour */
       --bg: #2a2013;
       --ink: #efe8d8;
-      --ink-soft: rgba(239, 232, 216, 0.62);
-      --ink-faint: rgba(239, 232, 216, 0.28);
+      --ink-soft: rgba(239, 232, 216, 0.64);
+      --ink-faint: rgba(239, 232, 216, 0.3);
       --accent: #b3cc9c;
+
+      /* type: one family, four sizes */
       --serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
+      --t-sm: 0.9375rem;
+      --t-base: 1.1875rem;
+      --t-md: 1.4375rem;
+      --t-lg: clamp(1.25rem, 3.4vw, 1.625rem);
+
+      /* space: five steps */
+      --s1: 0.25rem;
+      --s2: 0.5rem;
+      --s3: 1rem;
+      --s4: 2rem;
+      --s5: 3.5rem;
+
+      /* motion: one curve, two speeds */
+      --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+      --quick: 220ms;
+      --slow: 560ms;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html {
       background: var(--bg);
-      transition: background-color 1.6s ease;
+      transition: background-color 1.6s var(--ease);
       -webkit-text-size-adjust: 100%;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+      font-variant-ligatures: common-ligatures;
     }
     body {
       min-height: 100vh;
       min-height: 100dvh;
       color: var(--ink);
       font-family: var(--serif);
-      font-size: 1.125rem;
+      font-size: var(--t-base);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;
       touch-action: pan-y;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding:
-        max(2.5rem, env(safe-area-inset-top))
-        max(1.5rem, env(safe-area-inset-right))
-        max(2rem, env(safe-area-inset-bottom))
-        max(1.5rem, env(safe-area-inset-left));
+        max(var(--s5), env(safe-area-inset-top))
+        max(var(--s4), env(safe-area-inset-right))
+        max(var(--s4), env(safe-area-inset-bottom))
+        max(var(--s4), env(safe-area-inset-left));
     }
+    ::selection { background: var(--accent); color: var(--bg); }
 
-    a { color: inherit; }
+    a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-    :focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+    :focus-visible { outline: 1px solid var(--accent); outline-offset: var(--s1); }
+
+    /* Underline that draws in from the left */
+    .draw {
+      background-image: linear-gradient(currentColor, currentColor);
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      background-size: 0% 1px;
+      padding-bottom: 0.08em;
+      transition: background-size var(--slow) var(--ease), color var(--quick) var(--ease);
+    }
+    a:hover .draw, button:hover .draw, a:focus-visible .draw, button:focus-visible .draw,
+    .is-on .draw, [aria-current='true'] .draw, [aria-pressed='true'] .draw {
+      background-size: 100% 1px;
+    }
 
     /* Header */
     header { text-align: center; }
     .name {
-      font-family: var(--serif);
       font-weight: 400;
-      font-size: clamp(1.25rem, 3.6vw, 1.75rem);
+      font-size: var(--t-lg);
       letter-spacing: 0.22em;
       margin-right: -0.22em;
       text-transform: uppercase;
       line-height: 1.2;
     }
-    nav { margin-top: 1.1rem; }
+    nav { margin-top: var(--s3); }
     nav ul {
       list-style: none;
       display: flex;
       justify-content: center;
       align-items: baseline;
-      gap: 0.25rem;
+      gap: var(--s1);
     }
     nav li + li::before {
       content: '·';
       color: var(--ink-faint);
-      margin-right: 0.25rem;
+      margin-right: var(--s1);
     }
     nav button {
       font-style: italic;
-      font-size: 1.15rem;
-      padding: 0.35rem 0.5rem;
+      padding: var(--s2);
       color: var(--ink-soft);
-      transition: color 0.25s ease;
+      transition: color var(--quick) var(--ease);
     }
     nav button:hover { color: var(--ink); }
     nav button[aria-current='true'] { color: var(--accent); }
@@ -113,56 +159,68 @@
     main {
       flex: 1;
       width: 100%;
-      max-width: 30rem;
+      max-width: 28rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 2.5rem 0 1rem;
+      padding: var(--s4) 0;
     }
-    .panel { transition: opacity 0.28s ease; }
+    .panel { transition: opacity var(--quick) var(--ease); }
     .panel.is-hidden { opacity: 0; }
+    .panel > * > * { animation: rise var(--slow) var(--ease) both; }
+    .panel > * > *:nth-child(2) { animation-delay: 60ms; }
+    .panel > * > *:nth-child(3) { animation-delay: 120ms; }
+    .panel > * > *:nth-child(4) { animation-delay: 180ms; }
+    .panel > * > *:nth-child(n+5) { animation-delay: 240ms; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
 
     /* music */
-    .releases { list-style: none; text-align: center; }
-    .releases li + li { margin-top: 0.15rem; }
-    .release {
-      font-size: 1.2rem;
-      padding: 0.2rem 0.4rem;
-      color: var(--ink-soft);
-      transition: color 0.25s ease;
+    .music { text-align: center; }
+    .release-cover {
+      width: min(100%, 13rem);
+      aspect-ratio: 1;
+      margin: 0 auto var(--s4);
+      position: relative;
     }
-    .release:hover { color: var(--ink); }
-    .release[aria-pressed='true'] { color: var(--ink); }
-    .release[aria-pressed='true'] .title { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.28em; text-decoration-thickness: 1px; }
-    .release .year { font-style: italic; font-size: 0.85em; color: var(--ink-faint); margin-left: 0.35rem; }
-    .player { margin: 1.75rem auto 0; max-width: 26rem; }
+    .release-cover img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover;
+      transition: opacity var(--slow) var(--ease);
+    }
+    .releases { list-style: none; }
+    .release {
+      padding: var(--s1) var(--s2);
+      color: var(--ink-soft);
+      transition: color var(--quick) var(--ease);
+    }
+    .release:hover, .release[aria-pressed='true'] { color: var(--ink); }
+    .release .year { font-style: italic; font-size: var(--t-sm); color: var(--ink-faint); margin-left: var(--s2); }
+    .release[aria-pressed='true'] .draw { background-image: linear-gradient(var(--accent), var(--accent)); }
+    .player { margin: var(--s4) auto 0; }
     .player iframe { display: block; width: 100%; height: 120px; border: 0; }
 
     /* links */
     .links { list-style: none; text-align: center; }
-    .links li + li { margin-top: 0.5rem; }
-    .links a {
-      font-size: 1.45rem;
-      text-decoration: none;
-      transition: color 0.25s ease;
-    }
+    .links li + li { margin-top: var(--s2); }
+    .links a { font-size: var(--t-md); transition: color var(--quick) var(--ease); }
     .links a:hover { color: var(--accent); }
 
     /* what's up */
     .news { text-align: center; }
     .cover-link { display: block; width: min(100%, 15rem); margin: 0 auto; }
     .cover-link img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
-    .news h2 { font-weight: 500; font-size: 1.35rem; margin-top: 1.1rem; line-height: 1.25; }
-    .news h2 a { text-decoration: none; }
+    .news h2 { font-weight: 500; font-size: var(--t-md); margin-top: var(--s3); line-height: 1.25; }
     .news .sub { font-style: italic; color: var(--accent); }
-    .rule { width: 2.5rem; height: 1px; background: var(--ink-faint); margin: 1.6rem auto; border: 0; }
+    .rule { width: var(--s4); height: 1px; background: var(--ink-faint); margin: var(--s4) auto; border: 0; }
     .label { font-style: italic; color: var(--ink-soft); }
     .video {
       position: relative;
       display: block;
       width: 100%;
-      max-width: 26rem;
-      margin: 0.75rem auto 0;
+      margin: var(--s2) auto 0;
       aspect-ratio: 16 / 9;
       background: #0d0b08 center / cover no-repeat;
       overflow: hidden;
@@ -173,22 +231,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(10, 8, 5, 0.28);
-      transition: background 0.25s ease;
+      background: rgba(10, 8, 5, 0.3);
+      transition: background var(--slow) var(--ease);
     }
-    .video:hover .play { background: rgba(10, 8, 5, 0.12); }
+    .video:hover .play { background: rgba(10, 8, 5, 0.1); }
     .video .play span {
-      width: 3.4rem;
-      height: 3.4rem;
+      width: 3.5rem;
+      height: 3.5rem;
       border: 1px solid var(--ink);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: transform var(--slow) var(--ease);
     }
+    .video:hover .play span { transform: scale(1.06); }
     .video .play span::after {
       content: '';
-      margin-left: 0.25rem;
+      margin-left: var(--s1);
       border-style: solid;
       border-width: 0.5rem 0 0.5rem 0.8rem;
       border-color: transparent transparent transparent var(--ink);
@@ -216,31 +276,37 @@
       opacity: 0.2;
     }
 
-    .sr-only {
-      position: absolute; width: 1px; height: 1px; overflow: hidden;
-      clip: rect(0 0 0 0); white-space: nowrap;
+    /* Hold the page until the fonts are in, so nothing swaps or jumps */
+    .fonts-loading header, .fonts-loading main { opacity: 0; }
+    header, main { transition: opacity var(--slow) var(--ease); }
+
+    @media (max-height: 940px) {
+      body { padding-top: max(var(--s4), env(safe-area-inset-top)); }
     }
 
     @media (max-width: 480px) {
-      body { font-size: 1.0625rem; }
-      nav button { font-size: 1.1rem; padding: 0.45rem 0.4rem; }
-      .release { font-size: 1.12rem; padding: 0.3rem 0.4rem; }
-      main { padding-top: 2rem; }
+      body {
+        padding-top: max(var(--s4), env(safe-area-inset-top));
+        padding-left: max(var(--s3), env(safe-area-inset-left));
+        padding-right: max(var(--s3), env(safe-area-inset-right));
+      }
+      .release { padding: var(--s2); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      html, .panel, nav button, .release, .links a { transition: none; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
-<body>
+<body class="fonts-loading">
+  <script>setTimeout(function(){document.body.classList.remove('fonts-loading')},900);if(document.fonts){document.fonts.ready.then(function(){document.body.classList.remove('fonts-loading')})}</script>
   <header>
     <h1 class="name">Willem James Cowan</h1>
     <nav aria-label="Sections">
       <ul>
-        <li><button type="button" data-section="music" aria-current="true">music</button></li>
-        <li><button type="button" data-section="links">links</button></li>
-        <li><button type="button" data-section="news">what's up</button></li>
+        <li><button type="button" data-section="music" aria-current="true"><span class="draw">music</span></button></li>
+        <li><button type="button" data-section="links"><span class="draw">links</span></button></li>
+        <li><button type="button" data-section="news"><span class="draw">what’s up</span></button></li>
       </ul>
     </nav>
   </header>
@@ -287,6 +353,10 @@
         { title: 'Stay a Little Longer', year: '2019, EP', id: '2656944447' },
         { title: 'Friends of the Cove', year: '2018, EP', id: '1515025765' }
       ];
+      // Covers for the music page. Add a 'cover' path to every release (e.g. 'assets/covers/mourning.webp')
+      // and the cover appears above the list. Until every release has one, the Bandcamp player shows its own art.
+      RELEASES[0].cover = 'assets/cover-wshn-480.webp';
+      const SHOW_COVERS = RELEASES.every((r) => r.cover);
       const SECTIONS = ['music', 'links', 'news'];
       const VIDEO_ID = 'Inti_d5WR8g';
 
@@ -298,31 +368,33 @@
 
       function playerSrc(id) {
         const link = PALETTES[paletteIdx].accent.slice(1);
-        return `https://bandcamp.com/EmbeddedPlayer/album=${id}/size=large/bgcol=${PALETTES[paletteIdx].bg.slice(1)}/linkcol=${link}/artwork=small/tracklist=false/transparent=true/`;
+        return `https://bandcamp.com/EmbeddedPlayer/album=${id}/size=large/bgcol=${PALETTES[paletteIdx].bg.slice(1)}/linkcol=${link}/artwork=${SHOW_COVERS ? 'none' : 'small'}/tracklist=false/transparent=true/`;
       }
 
       function musicHTML() {
         const rel = RELEASES[currentRelease];
-        return `
+        return `<div class="music">
+          ${SHOW_COVERS ? `<div class="release-cover"><img src="${rel.cover}" width="480" height="480" alt="${rel.title} cover" /></div>` : ''}
           <ul class="releases">
             ${RELEASES.map((r, i) => `
               <li><button class="release" type="button" data-idx="${i}" aria-pressed="${i === currentRelease}">
-                <span class="title">${r.title}</span><span class="year">${r.year}</span>
+                <span class="title draw">${r.title}</span><span class="year">${r.year}</span>
               </button></li>`).join('')}
           </ul>
           <div class="player">
             <iframe title="${rel.title} on Bandcamp" src="${playerSrc(rel.id)}" loading="lazy" seamless></iframe>
-          </div>`;
+          </div>
+        </div>`;
       }
 
       function linksHTML() {
         return `
           <ul class="links">
-            <li><a href="https://willemjamescowan.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a></li>
-            <li><a href="https://willemjamescowan.bandcamp.com/merch" target="_blank" rel="noopener">Merch</a></li>
-            <li><a href="https://www.youtube.com/watch?v=${VIDEO_ID}" target="_blank" rel="noopener">YouTube</a></li>
-            <li><a href="https://www.facebook.com/willemjamescowan/" target="_blank" rel="noopener">Facebook</a></li>
-            <li><a href="https://willemjamescowan.bandcamp.com/contact?b=4081548172&n=Willem%20James%20Cowan" target="_blank" rel="noopener">Contact</a></li>
+            <li><a href="https://willemjamescowan.bandcamp.com/" target="_blank" rel="noopener"><span class="draw">Bandcamp</span></a></li>
+            <li><a href="https://willemjamescowan.bandcamp.com/merch" target="_blank" rel="noopener"><span class="draw">Merch</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=${VIDEO_ID}" target="_blank" rel="noopener"><span class="draw">YouTube</span></a></li>
+            <li><a href="https://www.facebook.com/willemjamescowan/" target="_blank" rel="noopener"><span class="draw">Facebook</span></a></li>
+            <li><a href="https://willemjamescowan.bandcamp.com/contact?b=4081548172&n=Willem%20James%20Cowan" target="_blank" rel="noopener"><span class="draw">Contact</span></a></li>
           </ul>`;
       }
 
@@ -333,7 +405,7 @@
               <img src="assets/cover-wshn-480.webp" srcset="assets/cover-wshn-480.webp 480w, assets/cover-wshn-960.webp 960w"
                    sizes="15rem" width="480" height="480" alt="What Should Happen Next? album cover" />
             </a>
-            <h2><a href="https://willemjamescowan.bandcamp.com/album/what-should-happen-next" target="_blank" rel="noopener">What Should Happen Next?</a></h2>
+            <h2><a href="https://willemjamescowan.bandcamp.com/album/what-should-happen-next" target="_blank" rel="noopener"><span class="draw">What Should Happen Next?</span></a></h2>
             <p class="sub">new album, out now</p>
             <hr class="rule" />
             <p class="label">“Back to the City,” live from the roof</p>
@@ -354,6 +426,19 @@
             const frame = panel.querySelector('.player iframe');
             frame.title = `${RELEASES[idx].title} on Bandcamp`;
             frame.src = playerSrc(RELEASES[idx].id);
+            const coverBox = panel.querySelector('.release-cover');
+            if (coverBox) {
+              const old = coverBox.querySelector('img');
+              const img = new Image();
+              img.src = RELEASES[idx].cover;
+              img.alt = `${RELEASES[idx].title} cover`;
+              img.style.opacity = '0';
+              coverBox.appendChild(img);
+              (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => {
+                requestAnimationFrame(() => { img.style.opacity = '1'; if (old) old.style.opacity = '0'; });
+                setTimeout(() => old && old.remove(), 700);
+              });
+            }
           });
         });
         const video = panel.querySelector('.video');
@@ -395,6 +480,13 @@
       });
 
       showSection(0, { instant: true });
+
+      // Warm up images for the other sections once the page has settled
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          ['assets/cover-wshn-480.webp', ...RELEASES.map((r) => r.cover).filter(Boolean)].forEach((src) => { new Image().src = src; });
+        }, 600);
+      });
 
       // ---------- Flock: only appears on a quick scroll or swipe ----------
       const canvas = document.getElementById('flock');
