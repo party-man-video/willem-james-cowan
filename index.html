@@ -202,6 +202,29 @@
     .player { margin: var(--s4) auto 0; }
     .player iframe { display: block; width: 100%; height: 120px; border: 0; }
 
+    /* bio */
+    .bio { text-align: left; }
+    .bio .portrait { display: block; width: min(100%, 11rem); height: auto; aspect-ratio: 400 / 502; margin: 0 auto var(--s4); }
+    .bio p { text-wrap: pretty; }
+    .bio p + p { margin-top: var(--s3); }
+    .bio blockquote {
+      font-style: italic;
+      color: var(--accent);
+      margin: var(--s3) 0;
+      padding-left: var(--s3);
+      border-left: 1px solid var(--ink-faint);
+    }
+    .bio .label { font-weight: 400; font-size: var(--t-base); text-align: center; margin-bottom: var(--s2); }
+    .stages {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 var(--s3);
+      font-size: var(--t-sm);
+      color: var(--ink-soft);
+    }
+
     /* links */
     .links { list-style: none; text-align: center; }
     .links li + li { margin-top: var(--s2); }
@@ -291,6 +314,7 @@
         padding-right: max(var(--s3), env(safe-area-inset-right));
       }
       .release { padding: var(--s2); }
+      nav button { padding: var(--s2) var(--s1); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -305,6 +329,7 @@
     <nav aria-label="Sections">
       <ul>
         <li><button type="button" data-section="music" aria-current="true"><span class="draw">music</span></button></li>
+        <li><button type="button" data-section="bio"><span class="draw">bio</span></button></li>
         <li><button type="button" data-section="links"><span class="draw">links</span></button></li>
         <li><button type="button" data-section="news"><span class="draw">what’s up</span></button></li>
       </ul>
@@ -357,7 +382,7 @@
       // and the cover appears above the list. Until every release has one, the Bandcamp player shows its own art.
       RELEASES[0].cover = 'assets/cover-wshn-480.webp';
       const SHOW_COVERS = RELEASES.every((r) => r.cover);
-      const SECTIONS = ['music', 'links', 'news'];
+      const SECTIONS = ['music', 'bio', 'links', 'news'];
       const VIDEO_ID = 'Inti_d5WR8g';
 
       let currentRelease = 0;
@@ -385,6 +410,25 @@
             <iframe title="${rel.title} on Bandcamp" src="${playerSrc(rel.id)}" loading="lazy" seamless></iframe>
           </div>
         </div>`;
+      }
+
+      function bioHTML() {
+        return `
+          <article class="bio">
+            <img class="portrait" src="assets/portrait-400.webp" srcset="assets/portrait-400.webp 400w, assets/portrait-800.webp 800w"
+                 sizes="11rem" width="400" height="502" alt="Black and white portrait of Willem James Cowan" />
+            <p>In a Willem James Cowan song, the entire world spills out from the smallest detail. He never sacrifices the vividness of the narrative for a borrowed platitude or a hackneyed phrase.</p>
+            <p>Writing and recording in London, Ontario, Cowan draws inspiration from great wordsmiths like Elliott Smith, Dan Mangan, Joni Mitchell, and Sufjan Stevens. He lets his characters breathe in the verses and choruses, and he’s laser-focused on the emotion and authenticity tucked into the dark corners of his stories. In “Apartment” he sings of nostalgia and how we are haunted by the ones we’ve loved:</p>
+            <blockquote>Three years from tonight<br />I won’t remember your body<br />But I will remember your light<br />Alone in an airport lobby</blockquote>
+            <p>His taut hooks and driving rhythms draw us into the narrative, rooting for the characters as they careen toward salvation or demise.</p>
+            <p>Cowan’s process is varied but often begins with a few chords and a mumbled melody until something sticks. Perhaps his focus on lyrics stems from his discomfort with placeholders. Where many songwriters start with nonsense or simple phrases and write the final lyrics in the editing stage, Cowan’s unfold as the song progresses. The story never takes a back seat to the overall creation, and the songs carry this clarity into the studio and the live show.</p>
+            <p>Cowan’s alternately confessional and celebratory show has graced the stage of NXNE, VENUExVENUE, and Summerfolk, where he left audiences wondering whether they want to cry sad or happy tears.</p>
+            <hr class="rule" />
+            <h2 class="label">notable performances</h2>
+            <ul class="stages">
+              <li>Summerfolk</li><li>NXNE</li><li>VENUExVENUE</li><li>Departure Festival</li><li>Warmer Together</li><li>Sofar Sounds</li><li>Live from the Rock</li>
+            </ul>
+          </article>`;
       }
 
       function linksHTML() {
@@ -453,7 +497,7 @@
         }
       }
 
-      const RENDER = [musicHTML, linksHTML, newsHTML];
+      const RENDER = [musicHTML, bioHTML, linksHTML, newsHTML];
       let swapTimer = null;
 
       function showSection(idx, { instant = false } = {}) {
