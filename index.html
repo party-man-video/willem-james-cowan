@@ -45,6 +45,10 @@
       font-display: swap;
     }
 
+    /* Let the palette colours fade smoothly, gradients included */
+    @property --bg { syntax: '<color>'; inherits: true; initial-value: #2a2013; }
+    @property --accent { syntax: '<color>'; inherits: true; initial-value: #b3cc9c; }
+
     :root {
       /* colour */
       --bg: #2a2013;
@@ -77,7 +81,7 @@
 
     html {
       background: var(--bg);
-      transition: background-color 1.6s var(--ease);
+      transition: background-color 1.6s var(--ease), --bg 1.6s var(--ease), --accent 1.6s var(--ease);
       -webkit-text-size-adjust: 100%;
       text-rendering: optimizeLegibility;
       font-kerning: normal;
@@ -231,7 +235,7 @@
     .links a { font-size: var(--t-md); transition: color var(--quick) var(--ease); }
     .links a:hover { color: var(--accent); }
 
-    /* what's up */
+    /* latest */
     .news { text-align: center; }
     .cover-link { display: block; width: min(100%, 15rem); margin: 0 auto; }
     .cover-link img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
@@ -288,15 +292,62 @@
       z-index: 5;
     }
 
-    /* Paper grain, kept very light so flat colour reads like print */
-    .grain {
+    /* Soft light that drifts slowly over the flat colour */
+    .glow {
       position: fixed;
       inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .glow::before, .glow::after {
+      content: '';
+      position: absolute;
+      width: 120vmax;
+      height: 120vmax;
+      border-radius: 50%;
+      will-change: transform;
+    }
+    .glow::before {
+      left: -45vmax;
+      top: -55vmax;
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--bg), #f3ead4 9%), transparent);
+      animation: drift-a 46s ease-in-out infinite alternate;
+    }
+    .glow::after {
+      right: -50vmax;
+      bottom: -60vmax;
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--bg), var(--accent) 9%), transparent);
+      animation: drift-b 58s ease-in-out infinite alternate;
+    }
+    @keyframes drift-a {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(22vw, 14vh, 0) scale(1.12); }
+      100% { transform: translate3d(8vw, 32vh, 0) scale(0.96); }
+    }
+    @keyframes drift-b {
+      0%   { transform: translate3d(0, 0, 0) scale(1.05); }
+      50%  { transform: translate3d(-18vw, -20vh, 0) scale(0.94); }
+      100% { transform: translate3d(-30vw, -6vh, 0) scale(1.1); }
+    }
+
+    /* Paper grain, kept very light so flat colour reads like print. It drifts very slowly. */
+    .grain {
+      position: fixed;
+      inset: -12%;
       pointer-events: none;
       z-index: 6;
-      background: url('assets/paper.webp') center / cover;
+      background: url('assets/paper.webp') center / cover no-repeat;
       mix-blend-mode: overlay;
       opacity: 0.2;
+      will-change: transform;
+      animation: grain-drift 70s linear infinite alternate;
+    }
+    @keyframes grain-drift {
+      0%   { transform: translate3d(0, 0, 0); }
+      33%  { transform: translate3d(-4%, 3%, 0); }
+      66%  { transform: translate3d(3%, -2%, 0); }
+      100% { transform: translate3d(-2%, -4%, 0); }
     }
 
     /* Hold the page until the fonts are in, so nothing swaps or jumps */
@@ -331,7 +382,7 @@
         <li><button type="button" data-section="music" aria-current="true"><span class="draw">music</span></button></li>
         <li><button type="button" data-section="bio"><span class="draw">bio</span></button></li>
         <li><button type="button" data-section="links"><span class="draw">links</span></button></li>
-        <li><button type="button" data-section="news"><span class="draw">what’s up</span></button></li>
+        <li><button type="button" data-section="news"><span class="draw">latest</span></button></li>
       </ul>
     </nav>
   </header>
@@ -341,6 +392,7 @@
   </main>
 
   <canvas id="flock" aria-hidden="true"></canvas>
+  <div class="glow" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <script>
@@ -498,7 +550,8 @@
       }
 
       const RENDER = [musicHTML, bioHTML, linksHTML, newsHTML];
-      const SLUGS = ['music', 'bio', 'links', 'whats-up'];
+      const SLUGS = ['music', 'bio', 'links', 'latest'];
+      const SLUG_ALIASES = { 'whats-up': 'latest' }; // old links keep working
       let swapTimer = null;
 
       function wrap(idx) {
@@ -567,9 +620,10 @@
         else if (e.key === 'ArrowLeft') showSection(currentSection - 1);
       });
 
-      // Shareable links: #music, #bio, #links, #whats-up. Back and forward buttons work too.
+      // Shareable links: #music, #bio, #links, #latest (old #whats-up links still work). Back and forward buttons work too.
       function sectionFromHash() {
-        const i = SLUGS.indexOf(location.hash.slice(1).toLowerCase());
+        const raw = location.hash.slice(1).toLowerCase();
+        const i = SLUGS.indexOf(SLUG_ALIASES[raw] || raw);
         return i === -1 ? 0 : i;
       }
       window.addEventListener('popstate', () => showSection(sectionFromHash(), { push: false }));
