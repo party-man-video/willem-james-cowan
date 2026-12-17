@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Willem James Cowan</title>
   <meta name="description" content="Willem James Cowan writes wordy, catchy, vulnerable folk rock in London, Ontario. New album What Should Happen Next? out now." />
-  <meta name="theme-color" content="#2a2013" />
+  <meta name="theme-color" content="#1f2616" />
   <meta property="og:title" content="Willem James Cowan" />
   <meta property="og:description" content="Wordy, catchy, vulnerable folk rock. New album What Should Happen Next? out now." />
   <meta property="og:type" content="website" />
@@ -46,17 +46,17 @@
     }
 
     /* Let the palette colours fade smoothly, gradients included */
-    @property --bg { syntax: '<color>'; inherits: true; initial-value: #2a2013; }
-    @property --accent { syntax: '<color>'; inherits: true; initial-value: #b3cc9c; }
+    @property --bg { syntax: '<color>'; inherits: true; initial-value: #1f2616; }
+    @property --accent { syntax: '<color>'; inherits: true; initial-value: #bcd6a4; }
 
     :root {
       --paper: #f6f1e6; /* white border around pictures, like a print */
       /* colour */
-      --bg: #2a2013;
+      --bg: #1f2616;
       --ink: #efe8d8;
       --ink-soft: rgba(239, 232, 216, 0.64);
       --ink-faint: rgba(239, 232, 216, 0.3);
-      --accent: #b3cc9c;
+      --accent: #bcd6a4;
 
       /* type: one family, four sizes */
       --serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
@@ -167,7 +167,7 @@
       max-width: 28rem;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       padding: var(--s4) 0;
     }
     .panel { transition: opacity var(--quick) var(--ease); }
@@ -185,11 +185,13 @@
     /* music */
     .music { text-align: center; }
     .release-cover {
+      display: block;
       border: 3px solid var(--paper);
-      width: min(100%, 13rem);
+      width: min(100%, 16rem);
       aspect-ratio: 1;
       margin: 0 auto var(--s4);
       position: relative;
+      overflow: hidden;
     }
     .release-cover img {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -205,9 +207,9 @@
     .release:hover, .release[aria-pressed='true'] { color: var(--ink); }
     .release .year { font-style: italic; font-size: var(--t-sm); color: var(--ink-faint); margin-left: var(--s2); }
     .release[aria-pressed='true'] .draw { background-image: linear-gradient(var(--accent), var(--accent)); }
-    .player-slot { width: min(100%, 26rem); height: 42px; margin: var(--s4) auto 0; }
+    .player-slot { width: min(100%, 24rem); height: 42px; margin: var(--s4) auto 0; }
 
-    /* The one player that keeps playing across sections */
+    /* Ultra-minimalist Bandcamp player that stays continuous across sections */
     .dock {
       position: absolute;
       z-index: 4;
@@ -217,26 +219,27 @@
       transition: opacity var(--quick) var(--ease);
     }
     .dock iframe { display: block; width: 100%; height: 42px; border: 0; }
-    .dock.in-slot { visibility: visible; opacity: 1; pointer-events: auto; }
+    .dock.in-slot { visibility: visible; opacity: 0.88; pointer-events: auto; }
+    .dock.in-slot:hover { opacity: 1; }
     .dock.in-slot.moving { opacity: 0; pointer-events: none; transition-duration: 120ms; }
     .dock.docked {
       position: fixed;
       left: 50%;
       bottom: max(var(--s3), env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      width: min(26rem, calc(100vw - 2 * var(--s3)));
+      width: min(24rem, calc(100vw - 2 * var(--s3)));
       visibility: visible;
-      opacity: 1;
+      opacity: 0.92;
       pointer-events: auto;
       padding: var(--s1) 2.25rem var(--s1) var(--s1);
-      background: color-mix(in srgb, var(--bg), #000 22%);
+      background: color-mix(in srgb, var(--bg), #000 18%);
       border: 1px solid var(--ink-faint);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
       animation: dock-in var(--slow) var(--ease) both;
     }
+    .dock.docked:hover { opacity: 1; }
     @keyframes dock-in {
       from { opacity: 0; transform: translate(-50%, 12px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
+      to { opacity: 0.92; transform: translate(-50%, 0); }
     }
     .dock-close {
       display: none;
@@ -256,7 +259,7 @@
 
     /* bio */
     .bio { text-align: left; }
-    .bio .portrait { display: block; width: min(100%, 11rem); height: auto; aspect-ratio: 400 / 502; margin: 0 auto var(--s4); border: 3px solid var(--paper); box-sizing: content-box; }
+    .bio .portrait { display: block; width: 100%; box-sizing: border-box; height: auto; aspect-ratio: 400 / 502; margin: 0 auto var(--s4); border: 3px solid var(--paper); }
     .bio p { text-wrap: pretty; }
     .bio p + p { margin-top: var(--s3); }
     .bio .portrait { will-change: translate; margin-bottom: calc(var(--s4) + 22px) !important; }
@@ -283,15 +286,74 @@
       color: var(--ink-soft);
     }
 
-    /* links */
+    /* links & contact */
+    .links-wrap { text-align: center; }
     .links { list-style: none; text-align: center; }
     .links li + li { margin-top: var(--s2); }
     .links a { font-size: var(--t-md); transition: color var(--quick) var(--ease); }
     .links a:hover { color: var(--accent); }
+    .contact-direct {
+      margin-top: var(--s1);
+      font-size: var(--t-sm);
+      color: var(--ink-soft);
+    }
+    .contact-direct a { transition: color var(--quick) var(--ease); }
+    .contact-direct a:hover { color: var(--accent); }
+    .contact-form {
+      text-align: left;
+      margin-top: var(--s3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s3);
+    }
+    .contact-field label {
+      display: block;
+      font-style: italic;
+      font-size: var(--t-sm);
+      color: var(--ink-soft);
+      margin-bottom: var(--s1);
+    }
+    .contact-field input,
+    .contact-field textarea {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--ink-faint);
+      padding: var(--s1) 0;
+      color: var(--ink);
+      font: inherit;
+      line-height: 1.4;
+      resize: vertical;
+      transition: border-color var(--quick) var(--ease);
+    }
+    .contact-field input:focus,
+    .contact-field textarea:focus {
+      outline: none;
+      border-bottom-color: var(--accent);
+    }
+    .contact-submit {
+      align-self: center;
+      font-style: italic;
+      font-size: var(--t-md);
+      padding: var(--s2) var(--s3);
+      color: var(--ink);
+      transition: color var(--quick) var(--ease);
+    }
+    .contact-submit:hover { color: var(--accent); }
+    .contact-status {
+      font-style: italic;
+      font-size: var(--t-sm);
+      color: var(--accent);
+      text-align: center;
+      min-height: 1.4em;
+    }
 
     /* latest */
     .news { text-align: center; }
-    .cover-link { display: block; width: min(100%, 15rem); margin: 0 auto; overflow: hidden; border: 3px solid var(--paper); }
+    .cover-link { display: block; width: min(100%, 21rem); margin: 0 auto; overflow: hidden; border: 3px solid var(--paper); }
+    .videos { display: flex; flex-direction: column; gap: var(--s4); margin-top: var(--s2); }
+    .video-item > .label { margin-bottom: var(--s2); }
+    .video-item .video { margin-top: 0; }
     .cover-link img { display: block; width: 100%; height: auto; aspect-ratio: 1; animation: breathe 32s ease-in-out infinite alternate; transform-origin: 62% 38%; }
     @keyframes breathe {
       from { transform: scale(1); }
@@ -483,10 +545,10 @@
     <h1 class="name" aria-label="Willem James Cowan">Willem James Cowan</h1>
     <nav aria-label="Sections">
       <ul>
-        <li><button type="button" data-section="music" aria-current="true"><span class="draw">music</span></button></li>
+        <li><button type="button" data-section="news" aria-current="true"><span class="draw">latest</span></button></li>
+        <li><button type="button" data-section="music"><span class="draw">music</span></button></li>
         <li><button type="button" data-section="bio"><span class="draw">bio</span></button></li>
         <li><button type="button" data-section="links"><span class="draw">links</span></button></li>
-        <li><button type="button" data-section="news"><span class="draw">latest</span></button></li>
       </ul>
     </nav>
   </header>
@@ -517,62 +579,67 @@
         { bg: '#252514', accent: '#c1d498' }, // olive
         { bg: '#311e15', accent: '#adcba0' }  // clay
       ];
-      let paletteIdx = 0;
-      let tint = null; // a release's own background colour, while on the music page
+      let paletteIdx = 1;
       const root = document.documentElement;
       const themeMeta = document.querySelector('meta[name="theme-color"]');
 
-      function mixHex(a, b, t) {
-        const pa = a.match(/\w\w/g).map((h) => parseInt(h, 16));
-        const pb = b.match(/\w\w/g).map((h) => parseInt(h, 16));
-        return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
-      }
       function updateColours() {
         const p = PALETTES[paletteIdx];
-        // A release tint blends with the time-of-day colour rather than replacing it
-        const bg = tint ? mixHex(p.bg, tint, 0.65) : p.bg;
-        root.style.setProperty('--bg', bg);
+        root.style.setProperty('--bg', p.bg);
         root.style.setProperty('--accent', p.accent);
-        themeMeta.setAttribute('content', bg);
+        themeMeta.setAttribute('content', p.bg);
       }
       function applyPalette(i) {
         paletteIdx = i;
         updateColours();
       }
-      function setTint(colour) {
-        if (tint === colour) return;
-        tint = colour;
-        updateColours();
-      }
-      function nextPalette() {
-        applyPalette((paletteIdx + 1) % PALETTES.length);
-      }
-
-      // Colour by time of day: umber in the morning, olive in the afternoon,
-      // walnut in the evening, near-black at night. The flock still moves it on from there.
-      function paletteForHour(h) {
-        if (h >= 5 && h < 11) return 0;   // umber
-        if (h >= 11 && h < 17) return 4;  // olive
-        if (h >= 17 && h < 21) return 3;  // walnut
-        return 2;                         // near-black
-      }
       root.style.transition = 'none';
-      applyPalette(paletteForHour(new Date().getHours()));
+      applyPalette(1); // Latest is green; Music, Bio, Links are brown
       requestAnimationFrame(() => requestAnimationFrame(() => { root.style.transition = ''; }));
 
       const RELEASES = [
-        // tint: the background each release fades to. Update from each cover once they're in.
-        { title: 'What Should Happen Next?', year: '2026', id: '1496777115', tint: '#23251a' },
-        { title: 'Mourning in the Morningtime', year: '2022', id: '3498317936', tint: '#1c1e21' },
-        { title: 'Panic Attack / Lost My Mind', year: '2020, single', id: '3507983381', tint: '#2b1a17' },
-        { title: 'Stay a Little Longer', year: '2019, EP', id: '2656944447', tint: '#1f2419' },
-        { title: 'Friends of the Cove', year: '2018, EP', id: '1515025765', tint: '#1a2224' }
+        {
+          title: 'What Should Happen Next?',
+          year: '2026',
+          id: '1496777115',
+          cover: 'assets/cover-wshn-480.webp',
+          url: 'https://willemjamescowan.bandcamp.com/album/what-should-happen-next'
+        },
+        {
+          title: 'Mourning in the Morningtime',
+          year: '2022',
+          id: '3498317936',
+          cover: 'assets/covers/mourning-480.webp',
+          url: 'https://willemjamescowan.bandcamp.com/album/mourning-in-the-morningtime'
+        },
+        {
+          title: 'Panic Attack / Lost My Mind',
+          year: '2020, single',
+          id: '3507983381',
+          cover: 'assets/covers/panic-480.webp',
+          url: 'https://willemjamescowan.bandcamp.com/album/panic-attack-lost-my-mind'
+        },
+        {
+          title: 'Stay a Little Longer',
+          year: '2019, EP',
+          id: '2656944447',
+          cover: 'assets/covers/stay-480.webp',
+          url: 'https://willemjamescowan.bandcamp.com/album/stay-a-little-longer'
+        },
+        {
+          title: 'Friends of the Cove',
+          year: '2018, EP',
+          id: '1515025765',
+          cover: 'assets/covers/cove-480.webp',
+          url: 'https://willemjamescowan.bandcamp.com/album/friends-of-the-cove-ep'
+        }
       ];
-      // Covers for the music page. Add a 'cover' path to every release (e.g. 'assets/covers/mourning.webp')
-      // and the cover appears above the list. Until every release has one, the Bandcamp player shows its own art.
-      RELEASES[0].cover = 'assets/cover-wshn-480.webp';
-      const SHOW_COVERS = RELEASES.every((r) => r.cover);
-      const SECTIONS = ['music', 'bio', 'links', 'news'];
+      const SECTIONS = ['news', 'music', 'bio', 'links'];
+
+      // ---------- Direct Contact (plug in a free Formspree/Web3Forms endpoint or email) ----------
+      const CONTACT_ENDPOINT = '';
+      const CONTACT_EMAIL = 'willemcowan@gmail.com';
+
       // ---------- Content Willem can edit from a Google Sheet ----------
       // Paste the two "Publish to web" CSV links here (File > Share > Publish to web > choose the tab > CSV).
       // Leave them empty to use the built-in content below.
@@ -587,8 +654,12 @@
         subline: 'new album, out now',
         link: 'https://willemjamescowan.bandcamp.com/album/what-should-happen-next',
         image: '',
-        video: 'https://www.youtube.com/watch?v=Inti_d5WR8g',
-        video_title: '“Back to the City,” live from the roof'
+        videos: [
+          {
+            url: 'https://www.youtube.com/watch?v=Inti_d5WR8g',
+            title: '“Back to the City,” live from the roof'
+          }
+        ]
       };
       let LATEST = { ...DEFAULT_LATEST };
       let SHOWS = [];
@@ -652,10 +723,23 @@
       }
       function readLatest(rows) {
         const out = {};
+        const videos = [];
         rows.forEach(([label, value]) => {
-          const k = latestKey(label);
-          if (k && !(k in out)) out[k] = value || '';
+          const l = String(label || '').toLowerCase();
+          const v = value || '';
+          if (l.includes('caption')) {
+            if (videos.length && !videos[videos.length - 1].title) videos[videos.length - 1].title = v;
+            else videos.push({ url: '', title: v });
+          } else if (l.includes('video') || l.includes('youtube')) {
+            if (videos.length && !videos[videos.length - 1].url) videos[videos.length - 1].url = v;
+            else videos.push({ url: v, title: '' });
+          } else {
+            const k = latestKey(label);
+            if (k && !(k in out)) out[k] = v;
+          }
         });
+        const cleanVideos = videos.filter((v) => youtubeId(v.url));
+        if (cleanVideos.length) out.videos = cleanVideos;
         return Object.keys(out).length ? { ...DEFAULT_LATEST, ...out } : null;
       }
 
@@ -724,18 +808,15 @@
       const panel = document.getElementById('panel');
       const navButtons = [...document.querySelectorAll('nav button')];
 
-      // One slim Bandcamp player for the whole visit. It is never moved or rebuilt when you change
-      // section (that would stop the music); it sits in its slot on the music page and becomes a
-      // small bar at the bottom of the screen everywhere else once someone has played something.
       function playerSrc(id) {
         const link = PALETTES[paletteIdx].accent.slice(1);
         const bg = PALETTES[paletteIdx].bg.slice(1);
-        return `https://bandcamp.com/EmbeddedPlayer/album=${id}/size=small/bgcol=${bg}/linkcol=${link}/transparent=true/`;
+        return `https://bandcamp.com/EmbeddedPlayer/album=${id}/size=small/bgcol=${bg}/linkcol=${link}/artwork=none/transparent=true/`;
       }
 
       const dock = document.getElementById('dock');
       let dockFrame = null;
-      let dockTouched = false;   // someone pressed something inside the player
+      let dockTouched = false;
       let dockAlbum = null;
 
       function ensureDock(rel) {
@@ -752,12 +833,10 @@
       }
 
       function placeDock() {
-        // Decide docked or not first, so the page's bottom padding is settled before measuring the slot
         const willDock = !!dockFrame && dockTouched && SECTIONS[currentSection] !== 'music';
         document.body.classList.toggle('has-dock', willDock);
         placeDockInner();
       }
-      // Layout position, ignoring any animation transforms in progress
       function pagePos(el) {
         let x = 0, y = 0;
         for (let n = el; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
@@ -783,7 +862,6 @@
         if (dock.classList.contains('in-slot')) dock.classList.add('moving');
       }
 
-      // A click inside the cross-site player shows up as this page losing focus to the iframe
       window.addEventListener('blur', () => {
         setTimeout(() => {
           if (dockFrame && document.activeElement === dockFrame) dockTouched = true;
@@ -801,7 +879,9 @@
       function musicHTML() {
         const rel = RELEASES[currentRelease];
         return `<div class="music">
-          ${SHOW_COVERS ? `<div class="release-cover"><img src="${rel.cover}" width="480" height="480" alt="${rel.title} cover" /></div>` : ''}
+          <a class="release-cover" href="${esc(rel.url)}" target="_blank" rel="noopener" aria-label="Listen to ${esc(rel.title)} on Bandcamp">
+            <img src="${rel.cover}" width="480" height="480" alt="${esc(rel.title)} cover" />
+          </a>
           <ul class="releases">
             ${RELEASES.map((r, i) => `
               <li><button class="release" type="button" data-idx="${i}" aria-pressed="${i === currentRelease}">
@@ -816,7 +896,7 @@
         return `
           <article class="bio">
             <img class="portrait" src="assets/portrait-400.webp" srcset="assets/portrait-400.webp 400w, assets/portrait-800.webp 800w"
-                 sizes="11rem" width="400" height="502" alt="Black and white portrait of Willem James Cowan" />
+                 sizes="(max-width: 480px) calc(100vw - 2rem), 28rem" width="400" height="502" alt="Black and white portrait of Willem James Cowan" />
             <p>In a Willem James Cowan song, the entire world spills out from the smallest detail. He never sacrifices the vividness of the narrative for a borrowed platitude or a hackneyed phrase.</p>
             <p>Writing and recording in London, Ontario, Cowan draws inspiration from great wordsmiths like Elliott Smith, Dan Mangan, Joni Mitchell, and Sufjan Stevens. He lets his characters breathe in the verses and choruses, and he’s laser-focused on the emotion and authenticity tucked into the dark corners of his stories. In “Apartment” he sings of nostalgia and how we are haunted by the ones we’ve loved:</p>
             <blockquote><span class="line">Three years from tonight</span><span class="line">I won’t remember your body</span><span class="line">But I will remember your light</span><span class="line">Alone in an airport lobby</span></blockquote>
@@ -833,13 +913,33 @@
 
       function linksHTML() {
         return `
-          <ul class="links">
-            <li><a href="https://willemjamescowan.bandcamp.com/" target="_blank" rel="noopener"><span class="draw">Bandcamp</span></a></li>
-            <li><a href="https://willemjamescowan.bandcamp.com/merch" target="_blank" rel="noopener"><span class="draw">Merch</span></a></li>
-            <li><a href="https://www.youtube.com/watch?v=Inti_d5WR8g" target="_blank" rel="noopener"><span class="draw">YouTube</span></a></li>
-            <li><a href="https://www.facebook.com/willemjamescowan/" target="_blank" rel="noopener"><span class="draw">Facebook</span></a></li>
-            <li><a href="https://willemjamescowan.bandcamp.com/contact?b=4081548172&n=Willem%20James%20Cowan" target="_blank" rel="noopener"><span class="draw">Contact</span></a></li>
-          </ul>`;
+          <div class="links-wrap">
+            <ul class="links">
+              <li><a href="https://willemjamescowan.bandcamp.com/" target="_blank" rel="noopener"><span class="draw">Bandcamp</span></a></li>
+              <li><a href="https://willemjamescowan.bandcamp.com/merch" target="_blank" rel="noopener"><span class="draw">Merch</span></a></li>
+              <li><a href="https://www.youtube.com/watch?v=Inti_d5WR8g" target="_blank" rel="noopener"><span class="draw">YouTube</span></a></li>
+              <li><a href="https://www.facebook.com/willemjamescowan/" target="_blank" rel="noopener"><span class="draw">Facebook</span></a></li>
+            </ul>
+            <hr class="rule" />
+            <p class="label">contact</p>
+            <p class="contact-direct"><a href="mailto:${CONTACT_EMAIL}"><span class="draw">${CONTACT_EMAIL}</span></a></p>
+            <form class="contact-form" novalidate>
+              <div class="contact-field">
+                <label for="c-name">name</label>
+                <input id="c-name" name="name" type="text" autocomplete="name" required />
+              </div>
+              <div class="contact-field">
+                <label for="c-email">email</label>
+                <input id="c-email" name="email" type="email" autocomplete="email" required />
+              </div>
+              <div class="contact-field">
+                <label for="c-message">message</label>
+                <textarea id="c-message" name="message" rows="3" required></textarea>
+              </div>
+              <button class="contact-submit" type="submit"><span class="draw">send</span></button>
+              <p class="contact-status" role="status" aria-live="polite"></p>
+            </form>
+          </div>`;
       }
 
       const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -863,58 +963,51 @@
         const L = LATEST;
         const link = safeUrl(L.link);
         const img = safeUrl(L.image);
-        const vid = youtubeId(L.video);
+        const videoList = Array.isArray(L.videos) && L.videos.length
+          ? L.videos
+          : (L.video ? [{ url: L.video, title: L.video_title || '' }] : []);
+        const validVideos = videoList
+          .map((v) => ({ id: youtubeId(v.url), title: v.title || '' }))
+          .filter((v) => v.id);
         const open = (inner, cls = '') => link ? `<a ${cls ? `class="${cls}" ` : ''}href="${esc(link)}" target="_blank" rel="noopener">${inner}</a>` : (cls ? `<div class="${cls}">${inner}</div>` : inner);
         const picture = img
           ? `<img src="${esc(img)}" alt="${esc(L.headline)}" loading="lazy" />`
           : `<img src="assets/cover-wshn-480.webp" srcset="assets/cover-wshn-480.webp 480w, assets/cover-wshn-960.webp 960w"
-                   sizes="15rem" width="480" height="480" alt="What Should Happen Next? album cover" />`;
+                   sizes="21rem" width="480" height="480" alt="What Should Happen Next? album cover" />`;
         return `
           <div class="news">
             ${open(picture, 'cover-link')}
             ${L.headline ? `<h2>${open(`<span class="draw">${esc(L.headline)}</span>`)}</h2>` : ''}
             ${L.subline ? `<p class="sub">${esc(L.subline)}</p>` : ''}
             ${showsHTML()}
-            ${vid ? `
+            ${validVideos.length ? `
             <hr class="rule" />
-            ${L.video_title ? `<p class="label">${esc(L.video_title)}</p>` : ''}
-            <button class="video" type="button" data-video="${vid}" aria-label="Play ${esc(L.video_title || 'video')}"
-                    style="background-image:url('https://i.ytimg.com/vi/${vid}/hqdefault.jpg')">
-              <span class="play"><span></span></span>
-            </button>` : ''}
+            <div class="videos">
+              ${validVideos.map((v) => `
+              <div class="video-item">
+                ${v.title ? `<p class="label">${esc(v.title)}</p>` : ''}
+                <button class="video" type="button" data-video="${v.id}" aria-label="Play ${esc(v.title || 'video')}"
+                        style="background-image:url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')">
+                  <span class="play"><span></span></span>
+                </button>
+              </div>`).join('')}
+            </div>` : ''}
           </div>`;
       }
 
       function wirePanel() {
-        const list = panel.querySelector('.releases');
-        if (list) {
-          setTint(RELEASES[currentRelease].tint);
-          // Preview a release's colour on hover; settle back to the selected one after
-          let previewTimer = null;
-          list.addEventListener('pointerover', (e) => {
-            const btn = e.target.closest('.release');
-            if (!btn || e.pointerType !== 'mouse') return;
-            clearTimeout(previewTimer);
-            setTint(RELEASES[Number(btn.dataset.idx)].tint);
-          });
-          list.addEventListener('pointerleave', () => {
-            clearTimeout(previewTimer);
-            previewTimer = setTimeout(() => setTint(RELEASES[currentRelease].tint), 500);
-          });
-        } else {
-          setTint(null);
-        }
         wireBio();
         panel.querySelectorAll('.release').forEach((btn) => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.idx);
-            setTint(RELEASES[idx].tint);
             if (idx === currentRelease) return;
             currentRelease = idx;
             panel.querySelectorAll('.release').forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
             ensureDock(RELEASES[idx]);
             const coverBox = panel.querySelector('.release-cover');
             if (coverBox) {
+              coverBox.href = RELEASES[idx].url;
+              coverBox.setAttribute('aria-label', `Listen to ${RELEASES[idx].title} on Bandcamp`);
               const old = coverBox.querySelector('img');
               const img = new Image();
               img.src = RELEASES[idx].cover;
@@ -928,15 +1021,50 @@
             }
           });
         });
-        const video = panel.querySelector('.video');
-        if (video) {
+        panel.querySelectorAll('.video').forEach((video) => {
           video.addEventListener('click', () => {
             const wrap = document.createElement('div');
             wrap.className = 'video';
-            wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${video.dataset.video}?autoplay=1&rel=0" title="${esc(LATEST.video_title || 'Video')}"
+            wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${video.dataset.video}?autoplay=1&rel=0" title="${esc(video.getAttribute('aria-label') || 'Video')}"
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
             video.replaceWith(wrap);
           }, { once: true });
+        });
+        const form = panel.querySelector('.contact-form');
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const status = form.querySelector('.contact-status');
+            const name = form.elements.name.value.trim();
+            const email = form.elements.email.value.trim();
+            const message = form.elements.message.value.trim();
+            if (!name || !email || !message) {
+              status.textContent = 'please fill in your name, email, and message.';
+              return;
+            }
+            if (CONTACT_ENDPOINT) {
+              status.textContent = 'sending…';
+              try {
+                const res = await fetch(CONTACT_ENDPOINT, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                  body: JSON.stringify({ name, email, message })
+                });
+                if (!res.ok) throw new Error(res.status);
+                form.reset();
+                status.textContent = 'message sent — thank you.';
+              } catch (_) {
+                status.textContent = 'could not send right now — please try again shortly.';
+              }
+            } else if (CONTACT_EMAIL) {
+              const subject = encodeURIComponent(`Message from ${name}`);
+              const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+              window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+              status.textContent = 'opening your email app…';
+            } else {
+              status.innerHTML = 'direct email setup is pending — <a href="https://willemjamescowan.bandcamp.com/contact?b=4081548172&n=Willem%20James%20Cowan" target="_blank" rel="noopener"><span class="draw">message via Bandcamp</span></a> for now.';
+            }
+          });
         }
       }
 
@@ -966,8 +1094,8 @@
         });
       }, { passive: true });
 
-      const RENDER = [musicHTML, bioHTML, linksHTML, newsHTML];
-      const SLUGS = ['music', 'bio', 'links', 'latest'];
+      const RENDER = [newsHTML, musicHTML, bioHTML, linksHTML];
+      const SLUGS = ['latest', 'music', 'bio', 'links'];
       const SLUG_ALIASES = { 'whats-up': 'latest' }; // old links keep working
       let swapTimer = null;
 
@@ -977,6 +1105,7 @@
 
       function setSectionState(idx, { push = true } = {}) {
         currentSection = idx;
+        applyPalette(SECTIONS[idx] === 'news' ? 1 : 0);
         navButtons.forEach((b, i) => b.setAttribute('aria-current', String(i === idx)));
         const hash = '#' + SLUGS[idx];
         if (location.hash !== hash && !(idx === 0 && !location.hash && !push)) {
@@ -989,7 +1118,6 @@
         panel.innerHTML = RENDER[idx]();
         wirePanel();
         if (SECTIONS[idx] === 'music') ensureDock(RELEASES[currentRelease]);
-        // Place the player once the new section has laid out
         requestAnimationFrame(() => requestAnimationFrame(placeDock));
       }
 
@@ -1187,12 +1315,9 @@
         (window.requestIdleCallback || ((fn) => setTimeout(fn, 1200)))(loadSprites);
       }
 
-      // ---------- Bird motion ----------
-      // Each bird beats its wings in short bursts and glides in between (quick downstroke, slower upstroke),
-      // follows a gently curving path, and banks into its turns. Smaller, further birds are slower and fainter.
+      // ---------- Birds: only lift off when clicking/tapping on empty space ----------
       const birds = [];
       let running = false;
-      let lastFlock = 0;
       const rand = (a, b) => a + Math.random() * (b - a);
       const easeOut = (t) => 1 - (1 - t) * (1 - t);
       const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -1215,42 +1340,6 @@
           maxSpeed: o.speed,
           climb: 0
         }, o);
-      }
-
-      function spawnFlock(fromLeft) {
-        if (REDUCED_MOTION) return;
-        const now = performance.now();
-        if (now - lastFlock < 1600) return;
-        const ready = sprites.filter((s) => s.sprite);
-        if (!ready.length) { loadSprites(); return; }
-        lastFlock = now;
-        nextPalette();
-
-        const small = W < 640;
-        const count = small ? 8 + Math.floor(Math.random() * 5) : 13 + Math.floor(Math.random() * 7);
-        const dir = fromLeft ? 1 : -1;
-        const centreY = H * rand(0.3, 0.7);
-        const groupHeading = (dir > 0 ? 0 : Math.PI) + dir * rand(-0.14, 0.06); // a gentle climb or level flight
-        const groupCurve = rand(-0.09, 0.09);                                  // the whole flock bends slowly
-        for (let i = 0; i < count; i++) {
-          const depth = Math.pow(Math.random(), 1.4); // more small, distant birds than big near ones
-          const size = small ? 26 + depth * 70 : 34 + depth * 110;
-          const trail = Math.random() * (small ? 260 : 420);
-          const spread = (Math.random() + Math.random() + Math.random() - 1.5) * H * 0.22;
-          birds.push(makeBird(ready[Math.floor(Math.random() * ready.length)], {
-            depth,
-            size,
-            x: fromLeft ? -size - trail : W + size + trail,
-            y: centreY + spread,
-            dir,
-            heading: groupHeading + rand(-0.05, 0.05),
-            curve: groupCurve + rand(-0.02, 0.02),
-            speed: (small ? 190 : 240) + depth * (small ? 220 : 320) + rand(-20, 20),
-            alpha: 0.32 + depth * 0.45,
-            delay: Math.random() * 0.25
-          }));
-        }
-        startLoop();
       }
 
       function startLoop() {
@@ -1375,11 +1464,10 @@
       }
 
       let wheelAccum = 0;
-      let wheelBurst = 0;
       let lastWheel = 0;
       let wheelLock = false;
       window.addEventListener('wheel', (e) => {
-        if (e.target.closest('iframe')) return;
+        if (e.target.closest('iframe, textarea')) return;
         const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
         // Let vertical scrolling scroll the page when it is taller than the screen
         if (!horizontal && pageScrolls()) return;
@@ -1388,15 +1476,10 @@
         e.preventDefault();
 
         const now = performance.now();
-        wheelBurst = now - lastWheel < 320 ? wheelBurst + Math.abs(delta) : Math.abs(delta);
         if (now - lastWheel > 320) wheelAccum = 0;
         lastWheel = now;
         wheelAccum += delta;
 
-        if (wheelBurst > 480) {
-          wheelBurst = 0;
-          spawnFlock(delta < 0);
-        }
         if (!wheelLock && Math.abs(wheelAccum) > 120) {
           showSection(currentSection + Math.sign(wheelAccum));
           wheelAccum = 0;
@@ -1450,7 +1533,6 @@
         if (Math.abs(dx) > W * 0.22 || (fast && Math.abs(dx) > 30)) {
           const dir = dx < 0 ? 1 : -1;
           slideTo(currentSection + dir, dir);
-          if (Math.abs(vel) > 1.1) spawnFlock(dx > 0);
         } else {
           panel.style.transition = 'transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 300ms ease';
           panel.style.transform = 'translateX(0)';
@@ -1470,24 +1552,6 @@
         if (now - lastLift < 180) return;
         lastLift = now;
         liftOff(e.clientX, e.clientY);
-      });
-
-      // A few birds scatter out of the name when the mouse passes over it
-      const nameEl = document.querySelector('.name');
-      let lastScatter = 0;
-      nameEl.addEventListener('pointerenter', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        const now = performance.now();
-        if (now - lastScatter < 2600) return;
-        const r = nameEl.getBoundingClientRect();
-        let any = false;
-        const n = 4 + Math.floor(Math.random() * 2);
-        for (let i = 0; i < n; i++) {
-          const x = r.left + r.width * (0.1 + 0.8 * Math.random());
-          const y = r.top + r.height * (0.3 + 0.4 * Math.random());
-          any = liftOff(x, y, { dir: x < r.left + r.width / 2 ? -1 : 1, size: 32 + Math.random() * 18, delay: i * 0.07 }) || any;
-        }
-        if (any) lastScatter = now;
       });
     })();
   </script>
